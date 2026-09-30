@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/bookworm
+    username: bookworm
+    password: bookworm_dev
+
+bookworm:
+  jwt:
+    secret: local_dev_secret_please_change_for_production_32chars
+  cors:
+    allowed-origins: http://localhost:5173
+
+logging:
+  level:
+    com.bookworm: DEBUG
+    org.flywaydb: INFO

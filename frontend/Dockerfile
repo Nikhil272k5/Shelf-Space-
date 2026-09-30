@@ -1,0 +1,18 @@
+FROM registry.redhat.io/ubi9/nodejs-20-minimal:latest AS builder
+
+ARG VITE_API_BASE_URL=http://localhost:8080
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+
+WORKDIR /build
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM registry.redhat.io/ubi9/nginx-120:latest
+
+COPY --from=builder /build/dist /usr/share/nginx/html
+
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 80
