@@ -1,0 +1,38 @@
+[
+  {
+    "email": "admin@bookworm.in",
+    "password": "Admin@123",
+    "firstName": "Admin",
+    "lastName": "User",
+    "phone": "9000000001",
+    "role": "ADMIN",
+    "giftPoints": 0
+  },
+  {
+    "email": "priya@example.com",
+    "password": "Priya@123",
+    "firstName": "Priya",
+    "lastName": "Sharma",
+    "phone": "9876543210",
+    "role": "CUSTOMER",
+    "giftPoints": 340
+  },
+  {
+    "email": "arun@example.com",
+    "password": "Arun@123",
+    "firstName": "Arun",
+    "lastName": "Kumar",
+    "phone": "9876543211",
+    "role": "CUSTOMER",
+    "giftPoints": 85
+  },
+  {
+    "email": "newuser@example.com",
+    "password": "NewUser@123",
+    "firstName": "New",
+    "lastName": "User",
+    "phone": "9876543212",
+    "role": "CUSTOMER",
+    "giftPoints": 0
+  }
+]
