@@ -1,0 +1,280 @@
+erDiagram
+
+    %% ──────────────── MEMBER ────────────────
+    users {
+        bigserial   id              PK
+        varchar     email           UK
+        varchar     password_hash
+        varchar     first_name
+        varchar     last_name
+        varchar     phone
+        varchar     role            "GUEST|CUSTOMER|ADMIN"
+        int         gift_points     "default 0"
+        boolean     is_active       "default true"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    addresses {
+        bigserial   id          PK
+        bigint      user_id     FK
+        varchar     line1
+        varchar     line2
+        varchar     city
+        varchar     state
+        varchar     pin
+        varchar     country     "default India"
+        boolean     is_default  "default false"
+        varchar     label
+    }
+
+    refresh_tokens {
+        bigserial   id          PK
+        bigint      user_id     FK
+        varchar     token_hash  UK
+        timestamptz expires_at
+        boolean     revoked     "default false"
+    }
+
+    author_follows {
+        bigint      user_id     FK "PK"
+        bigint      author_id   FK "PK"
+        timestamptz followed_at
+    }
+
+    %% ──────────────── CATALOG ────────────────
+    categories {
+        bigserial   id          PK
+        varchar     name
+        varchar     slug        UK
+        bigint      parent_id   FK "nullable"
+        int         sort_order
+    }
+
+    authors {
+        bigserial   id          PK
+        varchar     name
+        varchar     slug        UK
+        text        bio
+        varchar     photo_url
+        varchar     city
+    }
+
+    publishers {
+        bigserial   id      PK
+        varchar     name
+    }
+
+    books {
+        bigserial   id                  PK
+        varchar     title
+        varchar     slug                UK
+        bigint      author_id           FK
+        bigint      publisher_id        FK
+        text        description
+        text        long_description
+        text        pull_quote
+        varchar     isbn
+        varchar     language
+        varchar     format              "PAPERBACK|HARDCOVER|EBOOK"
+        numeric     price               "2dp"
+        numeric     mrp                 "2dp"
+        varchar     cover_image_url
+        varchar     accent_colour
+        int         stock_quantity      "default 0"
+        int         copies_sold         "default 0"
+        numeric     average_rating      "1dp default 0.0"
+        date        published_date
+        boolean     is_active           "default true"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    book_categories {
+        bigint  book_id     FK "PK"
+        bigint  category_id FK "PK"
+    }
+
+    book_related {
+        bigint  book_id         FK "PK"
+        bigint  related_book_id FK "PK"
+    }
+
+    %% ──────────────── CART ────────────────
+    carts {
+        bigserial   id          PK
+        bigint      user_id     FK "nullable"
+        varchar     session_key UK
+        varchar     status      "ACTIVE|MERGED|ABANDONED"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    cart_items {
+        bigserial   id                  PK
+        bigint      cart_id             FK
+        bigint      book_id             FK
+        int         quantity
+        numeric     unit_price_snapshot "2dp"
+        timestamptz added_at
+    }
+
+    %% ──────────────── ORDER ────────────────
+    orders {
+        bigserial   id                      PK
+        varchar     order_number            UK  "BW-YYYY-NNNNNN"
+        bigint      user_id                 FK
+        bigint      address_id              FK  "nullable"
+        varchar     shipping_name
+        varchar     shipping_line1
+        varchar     shipping_line2
+        varchar     shipping_city
+        varchar     shipping_state
+        varchar     shipping_pin
+        varchar     shipping_country
+        varchar     status                  "CREATED|PAID|CONFIRMED|SHIPPED|DELIVERED|CANCELLED|RETURNED"
+        numeric     subtotal                "2dp"
+        varchar     coupon_code
+        numeric     discount                "2dp default 0"
+        int         gift_points_redeemed    "default 0"
+        numeric     tax                     "2dp"
+        numeric     delivery_charge         "2dp"
+        numeric     total_amount            "2dp"
+        varchar     idempotency_key         UK
+        timestamptz placed_at
+        timestamptz cancellable_until
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    order_items {
+        bigserial   id                      PK
+        bigint      order_id                FK
+        bigint      book_id                 FK
+        varchar     title_snapshot
+        int         quantity
+        numeric     unit_price              "2dp"
+        numeric     line_total              "2dp"
+        date        expected_delivery_date
+    }
+
+    coupons {
+        bigserial   id              PK
+        varchar     code            UK
+        varchar     type            "FLAT|PERCENT|FREESHIP"
+        numeric     value
+        numeric     max_discount
+        numeric     min_order_value
+        date        valid_from
+        date        valid_to
+        int         usage_limit
+        int         times_used      "default 0"
+        boolean     is_active       "default true"
+        timestamptz created_at
+    }
+
+    %% ──────────────── PAYMENT ────────────────
+    payments {
+        bigserial   id                      PK
+        bigint      order_id                FK
+        varchar     method                  "CREDIT_CARD|DEBIT_CARD|UPI|WALLET"
+        varchar     status                  "INITIATED|SUCCESS|FAILED|REFUNDED"
+        numeric     amount                  "2dp"
+        varchar     card_last4
+        varchar     masked_reference
+        varchar     transaction_reference   UK "nullable"
+        text        gateway_response
+        varchar     idempotency_key         UK
+        timestamptz created_at
+    }
+
+    wallet_transactions {
+        bigserial   id          PK
+        bigint      user_id     FK
+        varchar     type        "CREDIT|DEBIT"
+        int         points
+        varchar     reason
+        bigint      order_id    FK "nullable"
+        timestamptz created_at
+    }
+
+    %% ──────────────── SHIPPING ────────────────
+    shipments {
+        bigserial   id                      PK
+        bigint      order_id                FK
+        varchar     courier_name
+        varchar     tracking_number
+        varchar     status                  "PENDING|DISPATCHED|IN_TRANSIT|DELIVERED|RETURNED"
+        timestamptz shipped_at
+        date        expected_delivery_date
+        timestamptz delivered_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    shipping_rates {
+        bigserial   id              PK
+        varchar     pin_prefix      UK "nullable = default row"
+        numeric     base_rate       "2dp"
+        numeric     free_above_amount "2dp"
+        int         eta_days
+        boolean     is_default      "default false"
+    }
+
+    %% ──────────────── REVIEW ────────────────
+    reviews {
+        bigserial   id          PK
+        bigint      book_id     FK
+        bigint      user_id     FK
+        int         rating      "1-5"
+        varchar     body        "max 100"
+        timestamptz created_at
+    }
+
+    %% ──────────────── WISHLIST ────────────────
+    wishlists {
+        bigserial   id          PK
+        bigint      user_id     FK  UK
+        timestamptz created_at
+    }
+
+    wishlist_items {
+        bigserial   id          PK
+        bigint      wishlist_id FK
+        bigint      book_id     FK
+        timestamptz added_at
+    }
+
+    %% ──────────────── RELATIONSHIPS ────────────────
+    users            ||--o{ addresses          : "has"
+    users            ||--o{ refresh_tokens     : "holds"
+    users            ||--o{ author_follows     : "follows"
+    users            ||--o{ carts              : "owns"
+    users            ||--o{ orders             : "places"
+    users            ||--o{ reviews            : "writes"
+    users            ||--o{ wallet_transactions: "earns/spends"
+    users            ||--o| wishlists          : "has"
+
+    authors          ||--o{ books              : "writes"
+    authors          ||--o{ author_follows     : "followed by"
+
+    publishers       ||--o{ books              : "publishes"
+
+    categories       ||--o{ book_categories    : "classifies"
+    categories       |o--o{ categories         : "parent"
+
+    books            ||--o{ book_categories    : "in"
+    books            ||--o{ book_related       : "related to"
+    books            ||--o{ cart_items         : "in"
+    books            ||--o{ order_items        : "in"
+    books            ||--o{ reviews            : "reviewed in"
+    books            ||--o{ wishlist_items     : "wishlisted in"
+
+    carts            ||--o{ cart_items         : "contains"
+
+    orders           ||--o{ order_items        : "has"
+    orders           ||--o| payments           : "settled by"
+    orders           ||--o| shipments          : "shipped via"
+    orders           ||--o{ wallet_transactions: "triggers"
+
+    wishlists        ||--o{ wishlist_items     : "contains"
