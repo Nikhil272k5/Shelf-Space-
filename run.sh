@@ -3,9 +3,9 @@ set -euo pipefail
 
 RED='\033[0;31m'; YELLOW='\033[1;33m'; GREEN='\033[0;32m'; RESET='\033[0m'
 
-info()    { echo -e "${GREEN}[bookworm]${RESET} $*"; }
-warn()    { echo -e "${YELLOW}[bookworm]${RESET} $*"; }
-die()     { echo -e "${RED}[bookworm] ERROR:${RESET} $*" >&2; exit 1; }
+info()    { echo -e "${GREEN}[shelfspace]${RESET} $*"; }
+warn()    { echo -e "${YELLOW}[shelfspace]${RESET} $*"; }
+die()     { echo -e "${RED}[shelfspace] ERROR:${RESET} $*" >&2; exit 1; }
 
 require_java() {
     if ! command -v java &>/dev/null; then
@@ -38,7 +38,7 @@ if command -v docker &>/dev/null && docker info &>/dev/null 2>&1; then
     docker compose up -d db
     info "Waiting for PostgreSQL to be healthy…"
     for i in $(seq 1 30); do
-        docker compose exec db pg_isready -U "${POSTGRES_USER:-bookworm}" -d "${POSTGRES_DB:-bookworm}" &>/dev/null && break
+        docker compose exec db pg_isready -U "${POSTGRES_USER:-shelfspace}" -d "${POSTGRES_DB:-shelfspace}" &>/dev/null && break
         sleep 2
     done
 else
@@ -66,7 +66,7 @@ cd ..
 info "Building backend…"
 cd backend
 ./mvnw -q clean package -DskipTests
-BACKEND_JAR=$(ls target/bookworm-*.jar 2>/dev/null | head -1)
+BACKEND_JAR=$(ls target/shelfspace-*.jar 2>/dev/null | head -1)
 [[ -n "$BACKEND_JAR" ]] || die "Backend JAR not found after build"
 info "Starting backend on :8080 (profile: ${SPRING_PROFILES_ACTIVE:-docker})"
 java -jar "$BACKEND_JAR" \
@@ -96,14 +96,14 @@ done
 
 echo ""
 echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
-echo -e "${GREEN}  Book Worm is running${RESET}"
+echo -e "${GREEN}  ShelfSpace is running${RESET}"
 echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
 echo "  App        →  http://localhost:5173"
 echo "  API        →  http://localhost:8080"
 echo "  Swagger    →  http://localhost:8080/swagger-ui.html"
 echo ""
 echo "  Demo users:"
-echo "    admin@bookworm.in   / Admin@123   (ADMIN)"
+echo "    admin@shelfspace.in / Admin@123   (ADMIN)"
 echo "    priya@example.com   / Priya@123   (CUSTOMER, 6 orders)"
 echo "    arun@example.com    / Arun@123    (CUSTOMER, 2 orders)"
 echo "    newuser@example.com / NewUser@123 (CUSTOMER, no history)"

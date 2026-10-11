@@ -1,12 +1,12 @@
 ╔══════════════════════════════════════════════════════════════════════════════════╗
-║         BOOKWORM PROJECT — MASTER REFERENCE FILE                               ║
+║         SHELFSPACE PROJECT — MASTER REFERENCE FILE                             ║
 ║         Every File · Every Folder · Every Piece of Code Explained              ║
 ║         Pin-to-Pin, Significance, Role, Importance, Why It Exists              ║
 ╚══════════════════════════════════════════════════════════════════════════════════╝
 
-WHAT IS BOOKWORM?
-─────────────────
-BookWorm is a full-stack, production-shaped e-commerce bookstore application.
+WHAT IS SHELFSPACE?
+───────────────────
+ShelfSpace is a full-stack, production-shaped e-commerce bookstore application.
 It simulates a real online bookstore with features like:
   - Browse & search books by category, author, format, language, rating, price
   - User registration, login, logout with JWT authentication
@@ -31,17 +31,17 @@ TECH STACK:
  SECTION 1: ROOT-LEVEL FILES
 ═══════════════════════════════════════════════════════════════════════════════════
 
-FILE: bookworm/README.md
+FILE: shelfspace/README.md
   WHAT IT IS   : The project's front-page documentation.
   WHY CREATED  : Standard convention for any open-source or team project.
                  First file any developer reads when they open the repo.
-  ROLE         : Explains what Bookworm is, the tech stack table, quick-start
+  ROLE         : Explains what ShelfSpace is, the tech stack table, quick-start
                  commands, demo URLs (localhost:5173, localhost:8080), demo
                  login credentials, and links to all documentation files.
   IMPORTANCE   : High — without this, new team members wouldn't know how to
                  start the project or what it does.
 
-FILE: bookworm/run.bat
+FILE: shelfspace/run.bat
   WHAT IT IS   : Windows batch script to start the entire project with ONE command.
   WHY CREATED  : So developers on Windows don't have to manually run 6+ commands
                  across multiple terminals. One double-click launches everything.
@@ -58,13 +58,13 @@ FILE: bookworm/run.bat
    10. Prints all URLs and demo credentials to the console
   IMPORTANCE   : Critical for running the project on Windows quickly.
 
-FILE: bookworm/run.sh
+FILE: shelfspace/run.sh
   WHAT IT IS   : Same as run.bat but for Linux/macOS (Bash script).
   WHY CREATED  : Cross-platform support — Mac/Linux developers use this.
   ROLE         : Identical logic to run.bat but with Unix shell syntax.
   IMPORTANCE   : Critical for running the project on Mac/Linux.
 
-FILE: bookworm/docker-compose.yml
+FILE: shelfspace/docker-compose.yml
   WHAT IT IS   : Docker Compose configuration that defines and connects all 3 services.
   WHY CREATED  : So the entire stack (database + backend + frontend) can be started
                  with a single `docker compose up` command in any environment.
@@ -92,7 +92,7 @@ FILE: bookworm/docker-compose.yml
                    and orders don't disappear between runs.
   IMPORTANCE   : Essential for Docker-based deployment and cloud deployment.
 
-FILE: bookworm/.env.example
+FILE: shelfspace/.env.example
   WHAT IT IS   : Template file showing all environment variables the app needs.
   WHY CREATED  : You never commit actual secrets to git. This file shows what
                  variables exist WITHOUT their real values.
@@ -109,7 +109,7 @@ FILE: bookworm/.env.example
                  automatically if .env doesn't exist.
   IMPORTANCE   : Security-critical. Keeps secrets out of version control.
 
-FILE: bookworm/.gitignore
+FILE: shelfspace/.gitignore
   WHAT IT IS   : Tells Git which files NOT to track in version control.
   WHY CREATED  : Prevents committing sensitive data, compiled output, and
                  machine-specific files that should not be shared.
@@ -122,13 +122,13 @@ FILE: bookworm/.gitignore
     .idea/, *.iml          — IntelliJ IDEA IDE files
   IMPORTANCE   : Critical for security and keeping the repo clean.
 
-FILE: bookworm/COMMANDS.txt
+FILE: shelfspace/COMMANDS.txt
   WHAT IT IS   : Step-by-step startup commands guide (created by this session).
   PURPOSE      : Human-readable reference for running the project from scratch,
                  including individual commands, one-shot shortcut, health checks,
                  and troubleshooting steps.
 
-FILE: bookworm/PROJECT_MASTER_REFERENCE.txt
+FILE: shelfspace/PROJECT_MASTER_REFERENCE.txt
   WHAT IT IS   : This file — the master reference explaining every file in the project.
 
 ═══════════════════════════════════════════════════════════════════════════════════
@@ -147,7 +147,7 @@ package there are exactly 6 layers:
   service/     — Business logic: where all decisions and rules live
 
 This structure means you can find ANY code for a feature in ONE place.
-If you want to know about orders: look in com.bookworm.order/.
+If you want to know about orders: look in com.shelfspace.order/.
 
 ═══════════════════════════════════════════════════════════════════════════════════
  SECTION 3: BACKEND — ROOT FILES
@@ -181,7 +181,7 @@ FILE: backend/mvnw  and  backend/mvnw.cmd
                  needing any Maven installation.
   IMPORTANCE   : Enables zero-setup builds — critical for CI/CD and new devs.
 
-FILE: backend/src/main/java/com/bookworm/BookwormApplication.java
+FILE: backend/src/main/java/com/shelfspace/ShelfSpaceApplication.java
   WHAT IT IS   : The entry point of the entire Spring Boot application.
   WHY CREATED  : Spring Boot needs ONE class with @SpringBootApplication and
                  a main() method to boot the application context.
@@ -209,10 +209,10 @@ FILE: backend/src/main/resources/application.yml
     server.port: 8080                        — API listens on port 8080
     server.error.include-message: never      — Security: never expose internal error
                                                messages to API consumers
-    bookworm.jwt.secret          — JWT signing key (must be 32+ bytes)
-    bookworm.jwt.access-ttl-minutes: 15      — Access tokens expire in 15 minutes
-    bookworm.jwt.refresh-ttl-days: 7         — Refresh tokens last 7 days
-    bookworm.cors.allowed-origins            — Frontend URLs allowed to call the API
+    shelfspace.jwt.secret          — JWT signing key (must be 32+ bytes)
+    shelfspace.jwt.access-ttl-minutes: 15    — Access tokens expire in 15 minutes
+    shelfspace.jwt.refresh-ttl-days: 7       — Refresh tokens last 7 days
+    shelfspace.cors.allowed-origins          — Frontend URLs allowed to call the API
     management.endpoints.web.exposure       — Enables /actuator/health and /actuator/info
     springdoc.swagger-ui.path              — Swagger UI served at /swagger-ui.html
   IMPORTANCE   : Controls all runtime behaviour of the application.
@@ -223,7 +223,7 @@ FILE: backend/src/main/resources/application-h2.yml
   WHY CREATED  : Allows running the app locally WITHOUT PostgreSQL by switching
                  to H2 in-memory database. run.bat uses this automatically.
   KEY OVERRIDES:
-    datasource.url: jdbc:h2:mem:bookworm;MODE=PostgreSQL  — H2 pretending to be Postgres
+    datasource.url: jdbc:h2:mem:shelfspace;MODE=PostgreSQL  — H2 pretending to be Postgres
     jpa.hibernate.ddl-auto: create-drop    — H2 creates tables on startup from entities
     flyway.enabled: false                  — H2 doesn't use Flyway migrations
     h2.console.enabled: true               — Enables browser DB inspector at /h2-console
@@ -294,7 +294,7 @@ FILE: db/migration/V2__reference_data.sql
   INSERTS:
     - Book categories hierarchy (Fiction, Non-Fiction, and all sub-categories)
     - Shipping rates for major PIN code prefixes
-    - Sample coupon codes (WELCOME100, BOOKWORM15, FREESHIP, etc.)
+    - Sample coupon codes (WELCOME100, SHELFSPACE15, FREESHIP, etc.)
   IMPORTANCE   : Without this, the category filter dropdowns would be empty.
 
 FILE: db/migration/V3__seed_data.sql
@@ -362,7 +362,7 @@ FILE: security/JwtAuthenticationFilter.java
   EXTENDS      : OncePerRequestFilter — guaranteed to run exactly once per request.
   IMPORTANCE   : Every protected API call goes through this. It's the gatekeeper.
 
-FILE: security/BookwormUserDetailsService.java
+FILE: security/ShelfSpaceUserDetailsService.java
   WHAT IT IS   : Implements Spring Security's UserDetailsService interface.
   WHY CREATED  : Spring Security's authentication framework requires this to
                  look up a user by username (email in our case).
@@ -643,7 +643,7 @@ SERVICES:
     - cancelOrder(): validates 48-hour window, restores stock, refunds gift points.
     - reorder(): adds all items from a past order back to the cart.
     - listOrders(): paginated order history for a user.
-    - generateOrderNumber(): format "BW-YYYY-NNNNNN" (e.g., BW-2025-000201).
+    - generateOrderNumber(): format "SS-YYYY-NNNNNN" (e.g., SS-2025-000201).
 
   service/PricingService.java
     - quoteCheckout(): calculates the full checkout price breakdown:
@@ -802,7 +802,7 @@ FILE: config/H2DataSeeder.java
     4. Books (from books.json — 50+ books)
     5. Users (from users.json — admin, priya, arun, newuser)
     6. Addresses for priya (Bengaluru home address)
-    7. Coupons: WELCOME100 (₹100 flat), BOOKWORM15 (15% up to ₹150)
+    7. Coupons: WELCOME100 (₹100 flat), SHELFSPACE15 (15% up to ₹150)
     8. Shipping rates (Bengaluru: free, Delhi: ₹40 delivery)
     9. Pre-built orders for priya (one DELIVERED, one SHIPPED with tracking)
    10. Payments and Shipment records for those orders
@@ -812,12 +812,12 @@ FILE: config/H2DataSeeder.java
  SECTION 16: BACKEND — TEST FILES
 ═══════════════════════════════════════════════════════════════════════════════════
 
-FILE: test/java/com/bookworm/BookwormApplicationTests.java
+FILE: test/java/com/shelfspace/ShelfSpaceApplicationTests.java
   WHAT IT IS   : Smoke test that verifies the Spring context loads without errors.
   WHY CREATED  : Catches any wiring/configuration mistakes that would prevent startup.
   IMPORTANCE   : CI gate — if Spring context fails to load, the build fails.
 
-FILE: test/java/com/bookworm/order/PricingServiceTest.java
+FILE: test/java/com/shelfspace/order/PricingServiceTest.java
   WHAT IT IS   : Unit tests for PricingService's checkout calculation logic.
   TESTS:
     - Flat coupon discount calculation
@@ -829,7 +829,7 @@ FILE: test/java/com/bookworm/order/PricingServiceTest.java
   WHY IMPORTANT: Pricing logic with money must be tested with exact precision.
                  A bug here could over/under-charge customers.
 
-DIRECTORY: test/java/com/bookworm/integration/
+DIRECTORY: test/java/com/shelfspace/integration/
   WHAT IT IS   : Integration tests using Testcontainers (real PostgreSQL in Docker).
   WHY CREATED  : Unit tests with mocks can't catch SQL query bugs or Flyway issues.
                  Testcontainers starts a real PostgreSQL instance during tests.
@@ -1389,7 +1389,7 @@ DIRECTORY: .github/
 ═══════════════════════════════════════════════════════════════════════════════════
 
 BACKEND:
-  BookwormApplication.java          — Spring Boot entry point
+  ShelfSpaceApplication.java        — Spring Boot entry point
   config/H2DataSeeder.java          — Seed data for H2 local mode
   config/SecurityConfig.java        — All security rules and CORS
   common/AuditableEntity.java       — Base class with timestamps
@@ -1400,7 +1400,7 @@ BACKEND:
   common/IdempotentReplayException.java — Idempotency replay
   security/JwtTokenProvider.java    — Create and validate JWTs
   security/JwtAuthenticationFilter.java — Extract JWT from requests
-  security/BookwormUserDetailsService.java — Load user for Spring Security
+  security/ShelfSpaceUserDetailsService.java — Load user for Spring Security
   catalog/*                         — Book catalog CRUD
   member/*                          — Users, auth, addresses
   cart/*                            — Shopping cart

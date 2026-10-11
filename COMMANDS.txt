@@ -1,10 +1,10 @@
 ===========================================================================
-  BOOKWORM PROJECT — COMPLETE STARTUP COMMANDS (Sequential Order)
+  SHELFSPACE PROJECT — COMPLETE STARTUP COMMANDS (Sequential Order)
   Run these ONE BY ONE in order. Each step must finish before the next.
 ===========================================================================
 
 PROJECT ROOT PATH:
-  C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm
+  C:\Users\NikhilKaparaju\Desktop\Capstone\shelfspace
 
 ===========================================================================
 STEP 1 — Open PowerShell / Command Prompt
@@ -14,7 +14,7 @@ STEP 1 — Open PowerShell / Command Prompt
   Then navigate to the project root:
 
   COMMAND:
-    cd C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm
+    cd C:\Users\NikhilKaparaju\Desktop\Capstone\shelfspace
 
 ===========================================================================
 STEP 2 — Copy environment file (only needed ONCE, first time only)
@@ -23,16 +23,16 @@ STEP 2 — Copy environment file (only needed ONCE, first time only)
   COMMAND (PowerShell):
     copy .env.example .env
 
-  NOTE: Skip this step if .env already exists in the bookworm folder.
+  NOTE: Skip this step if .env already exists in the shelfspace folder.
 
 ===========================================================================
 STEP 3 — Install Frontend Dependencies (only needed ONCE or after updates)
 ===========================================================================
 
-  PATH:  C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm\frontend
+  PATH:  C:\Users\NikhilKaparaju\Desktop\Capstone\shelfspace\frontend
 
   COMMAND:
-    cd C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm\frontend
+    cd C:\Users\NikhilKaparaju\Desktop\Capstone\shelfspace\frontend
     npm install
 
   WAIT FOR: "added NNN packages" message → then proceed to Step 4.
@@ -41,10 +41,10 @@ STEP 3 — Install Frontend Dependencies (only needed ONCE or after updates)
 STEP 4 — Build the Backend (compile Java Spring Boot JAR)
 ===========================================================================
 
-  PATH:  C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm\backend
+  PATH:  C:\Users\NikhilKaparaju\Desktop\Capstone\shelfspace\backend
 
   COMMAND:
-    cd C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm\backend
+    cd C:\Users\NikhilKaparaju\Desktop\Capstone\shelfspace\backend
     mvnw.cmd clean package -DskipTests
 
   WAIT FOR: "BUILD SUCCESS" message → then proceed to Step 5.
@@ -54,23 +54,23 @@ STEP 4 — Build the Backend (compile Java Spring Boot JAR)
 STEP 5 — Start the Backend Server (Spring Boot on port 8080)
 ===========================================================================
 
-  PATH:  C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm\backend
+  PATH:  C:\Users\NikhilKaparaju\Desktop\Capstone\shelfspace\backend
 
   COMMAND (open a NEW terminal window and run):
-    cd C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm\backend
-    java -Dspring.profiles.active=h2 -jar target\bookworm-*.jar --server.port=8080
+    cd C:\Users\NikhilKaparaju\Desktop\Capstone\shelfspace\backend
+    java -Dspring.profiles.active=h2 -jar target\shelfspace-*.jar --server.port=8080
 
-  WAIT FOR: "Started BookwormApplication in X.XXX seconds"
+  WAIT FOR: "Started ShelfSpaceApplication in X.XXX seconds"
   KEEP THIS TERMINAL OPEN — closing it stops the backend.
 
 ===========================================================================
 STEP 6 — Start the Frontend Dev Server (React/Vite on port 5173)
 ===========================================================================
 
-  PATH:  C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm\frontend
+  PATH:  C:\Users\NikhilKaparaju\Desktop\Capstone\shelfspace\frontend
 
   COMMAND (open ANOTHER NEW terminal window and run):
-    cd C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm\frontend
+    cd C:\Users\NikhilKaparaju\Desktop\Capstone\shelfspace\frontend
     npm run dev
 
   WAIT FOR: "Local:   http://localhost:5173/" message
@@ -91,10 +91,10 @@ STEP 7 — Open the Live Website in Browser
 SHORTCUT — Run Everything with ONE Command (instead of Steps 3–6)
 ===========================================================================
 
-  PATH:  C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm
+  PATH:  C:\Users\NikhilKaparaju\Desktop\Capstone\shelfspace
 
   COMMAND:
-    cd C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm
+    cd C:\Users\NikhilKaparaju\Desktop\Capstone\shelfspace
     .\run.bat
 
   This single command automatically:
@@ -138,8 +138,8 @@ DEMO LOGIN CREDENTIALS
 STOP ALL SERVICES
 ===========================================================================
 
-  To stop backend:   Close the "bookworm-backend" terminal window
-  To stop frontend:  Close the "bookworm-frontend" terminal window
+  To stop backend:   Close the "shelfspace-backend" terminal window
+  To stop frontend:  Close the "shelfspace-frontend" terminal window
 
   OR kill by port (PowerShell):
     Stop-Process -Id (Get-NetTCPConnection -LocalPort 8080).OwningProcess -Force
