@@ -1,0 +1,1477 @@
+╔══════════════════════════════════════════════════════════════════════════════════╗
+║         BOOKWORM PROJECT — MASTER REFERENCE FILE                               ║
+║         Every File · Every Folder · Every Piece of Code Explained              ║
+║         Pin-to-Pin, Significance, Role, Importance, Why It Exists              ║
+╚══════════════════════════════════════════════════════════════════════════════════╝
+
+WHAT IS BOOKWORM?
+─────────────────
+BookWorm is a full-stack, production-shaped e-commerce bookstore application.
+It simulates a real online bookstore with features like:
+  - Browse & search books by category, author, format, language, rating, price
+  - User registration, login, logout with JWT authentication
+  - Shopping cart (works even for guests, merges on login)
+  - Checkout with coupon codes, gift points, and delivery charges
+  - Payment simulation (Credit Card, Debit Card, UPI, Wallet)
+  - Order placement, tracking, and cancellation
+  - Wishlist management
+  - Author follow system ("My Writers")
+  - Personalised book recommendations
+  - Admin panel for managing books/inventory
+  - Full REST API with OpenAPI/Swagger documentation
+
+TECH STACK:
+  Backend  : Java 17, Spring Boot 3.3.5, PostgreSQL 16, Flyway, JWT, Lombok
+  Frontend : React 18, TypeScript, Vite, TailwindCSS, React Router, Axios, React Query
+  Database : PostgreSQL (production), H2 in-memory (local dev without Docker)
+  Infra    : Docker Compose (runs all 3 services: db, backend, frontend)
+  Tests    : JUnit 5, Testcontainers, Vitest, Playwright
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 1: ROOT-LEVEL FILES
+═══════════════════════════════════════════════════════════════════════════════════
+
+FILE: bookworm/README.md
+  WHAT IT IS   : The project's front-page documentation.
+  WHY CREATED  : Standard convention for any open-source or team project.
+                 First file any developer reads when they open the repo.
+  ROLE         : Explains what Bookworm is, the tech stack table, quick-start
+                 commands, demo URLs (localhost:5173, localhost:8080), demo
+                 login credentials, and links to all documentation files.
+  IMPORTANCE   : High — without this, new team members wouldn't know how to
+                 start the project or what it does.
+
+FILE: bookworm/run.bat
+  WHAT IT IS   : Windows batch script to start the entire project with ONE command.
+  WHY CREATED  : So developers on Windows don't have to manually run 6+ commands
+                 across multiple terminals. One double-click launches everything.
+  WHAT IT DOES (step by step):
+    1. Checks Java 17+ is installed (fails with a helpful error if not)
+    2. Checks Node.js is installed
+    3. Copies .env.example → .env if .env doesn't exist
+    4. Detects if Docker is running; if yes, starts PostgreSQL in Docker container
+    5. Goes into /frontend, runs `npm ci` if node_modules is missing
+    6. Generates SVG book cover images if they don't exist
+    7. Goes into /backend, runs `mvnw.cmd clean package -DskipTests` to build the JAR
+    8. Starts the Spring Boot backend in a new terminal window (H2 if no Docker)
+    9. Starts Vite frontend dev server in another new terminal window
+   10. Prints all URLs and demo credentials to the console
+  IMPORTANCE   : Critical for running the project on Windows quickly.
+
+FILE: bookworm/run.sh
+  WHAT IT IS   : Same as run.bat but for Linux/macOS (Bash script).
+  WHY CREATED  : Cross-platform support — Mac/Linux developers use this.
+  ROLE         : Identical logic to run.bat but with Unix shell syntax.
+  IMPORTANCE   : Critical for running the project on Mac/Linux.
+
+FILE: bookworm/docker-compose.yml
+  WHAT IT IS   : Docker Compose configuration that defines and connects all 3 services.
+  WHY CREATED  : So the entire stack (database + backend + frontend) can be started
+                 with a single `docker compose up` command in any environment.
+  DEFINES THREE SERVICES:
+    db (PostgreSQL):
+      - Uses postgres:16-alpine (lightweight official PostgreSQL image)
+      - Exposes port 5432
+      - Stores data in a named volume (postgres-data) so data survives restarts
+      - Has a healthcheck: waits until Postgres is ready before backend starts
+      - Environment variables: POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD
+    backend (Spring Boot):
+      - Builds from backend/Dockerfile
+      - Connects to the db service via JDBC URL
+      - Exposes port 8080
+      - Depends on db being healthy first (startup ordering)
+      - Passes JWT_SECRET, DB credentials as environment variables
+      - Has its own healthcheck via /actuator/health endpoint
+    frontend (React/Nginx):
+      - Builds from frontend/Dockerfile
+      - Exposes port 5173 (maps to Nginx port 80 inside container)
+      - Depends on backend being healthy first
+      - Passes VITE_API_BASE_URL build argument
+  VOLUMES:
+    postgres-data: Named volume — survives docker compose down, so your books
+                   and orders don't disappear between runs.
+  IMPORTANCE   : Essential for Docker-based deployment and cloud deployment.
+
+FILE: bookworm/.env.example
+  WHAT IT IS   : Template file showing all environment variables the app needs.
+  WHY CREATED  : You never commit actual secrets to git. This file shows what
+                 variables exist WITHOUT their real values.
+  VARIABLES IT DEFINES:
+    POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD  — database credentials
+    JWT_SECRET                                      — secret key for signing JWTs
+    JWT_ACCESS_TTL_MINUTES                          — access token lifetime (15 min)
+    JWT_REFRESH_TTL_DAYS                            — refresh token lifetime (7 days)
+    CORS_ALLOWED_ORIGINS                            — which front-end URLs the API
+                                                      allows (CORS policy)
+    VITE_API_BASE_URL                               — what URL the frontend uses
+                                                      to call the API
+  HOW TO USE   : Copy to .env and fill in real values. run.bat/run.sh do this
+                 automatically if .env doesn't exist.
+  IMPORTANCE   : Security-critical. Keeps secrets out of version control.
+
+FILE: bookworm/.gitignore
+  WHAT IT IS   : Tells Git which files NOT to track in version control.
+  WHY CREATED  : Prevents committing sensitive data, compiled output, and
+                 machine-specific files that should not be shared.
+  WHAT IT IGNORES (typical entries):
+    .env                   — real secrets/config
+    target/                — compiled Java bytecode and JARs
+    node_modules/          — npm dependencies (hundreds of MB, always reinstallable)
+    *.class                — Java class files
+    dist/                  — frontend production build
+    .idea/, *.iml          — IntelliJ IDEA IDE files
+  IMPORTANCE   : Critical for security and keeping the repo clean.
+
+FILE: bookworm/COMMANDS.txt
+  WHAT IT IS   : Step-by-step startup commands guide (created by this session).
+  PURPOSE      : Human-readable reference for running the project from scratch,
+                 including individual commands, one-shot shortcut, health checks,
+                 and troubleshooting steps.
+
+FILE: bookworm/PROJECT_MASTER_REFERENCE.txt
+  WHAT IT IS   : This file — the master reference explaining every file in the project.
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 2: BACKEND — OVERVIEW & STRUCTURE
+═══════════════════════════════════════════════════════════════════════════════════
+
+The backend follows a "domain-package" architecture. Each business domain
+(cart, catalog, order, payment, etc.) has its OWN package, and inside each
+package there are exactly 6 layers:
+
+  controller/  — HTTP layer: receives requests, returns responses
+  dto/         — Data Transfer Objects: what the API sends/receives as JSON
+  entity/      — JPA entities: Java objects that map to database tables
+  mapper/      — Converts entities ↔ DTOs
+  repository/  — Database queries (Spring Data JPA interfaces)
+  service/     — Business logic: where all decisions and rules live
+
+This structure means you can find ANY code for a feature in ONE place.
+If you want to know about orders: look in com.bookworm.order/.
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 3: BACKEND — ROOT FILES
+═══════════════════════════════════════════════════════════════════════════════════
+
+FILE: backend/pom.xml
+  WHAT IT IS   : Maven Project Object Model — the build configuration file.
+  WHY CREATED  : Maven needs this to know what dependencies to download, what
+                 Java version to compile with, and how to build/test/package.
+  KEY DEPENDENCIES:
+    spring-boot-starter-web       — REST API, embedded Tomcat server
+    spring-boot-starter-data-jpa  — JPA/Hibernate ORM for database access
+    spring-boot-starter-security  — Spring Security framework
+    flyway-core                   — Database migration tool
+    postgresql                    — PostgreSQL JDBC driver
+    h2                            — H2 in-memory database (local dev fallback)
+    jjwt-api/impl/jackson         — JWT token creation and validation (v0.12.6)
+    lombok                        — Reduces boilerplate (@Data, @Builder, etc.)
+    mapstruct                     — Generates entity↔DTO converter code
+    springdoc-openapi-starter-webmvc-ui — Swagger UI and OpenAPI spec generation
+    spring-boot-starter-test      — JUnit 5, Mockito, MockMvc
+    testcontainers                — Spins up real Docker PostgreSQL for integration tests
+    jacoco                        — Code coverage reports
+  IMPORTANCE   : Without pom.xml the project cannot be built at all.
+
+FILE: backend/mvnw  and  backend/mvnw.cmd
+  WHAT IT IS   : Maven Wrapper scripts (Unix and Windows versions).
+  WHY CREATED  : So you don't need to install Maven on your machine. The wrapper
+                 downloads the correct Maven version automatically.
+  ROLE         : `mvnw.cmd clean package -DskipTests` builds the JAR without
+                 needing any Maven installation.
+  IMPORTANCE   : Enables zero-setup builds — critical for CI/CD and new devs.
+
+FILE: backend/src/main/java/com/bookworm/BookwormApplication.java
+  WHAT IT IS   : The entry point of the entire Spring Boot application.
+  WHY CREATED  : Spring Boot needs ONE class with @SpringBootApplication and
+                 a main() method to boot the application context.
+  WHAT IT DOES :
+    @SpringBootApplication  — enables auto-configuration, component scanning,
+                              and configuration scanning in one annotation
+    SpringApplication.run() — starts the embedded Tomcat server, wires all beans,
+                              runs database migrations, and starts listening on :8080
+  IMPORTANCE   : The most fundamental file in the backend. Nothing works without it.
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 4: BACKEND — CONFIGURATION FILES (resources/)
+═══════════════════════════════════════════════════════════════════════════════════
+
+FILE: backend/src/main/resources/application.yml
+  WHAT IT IS   : Main Spring Boot configuration file (default profile — PostgreSQL).
+  WHY CREATED  : Centralises all application settings in one YAML file instead
+                 of scattering them in code.
+  KEY SETTINGS:
+    spring.datasource.url      — JDBC connection string (defaults to localhost:5432)
+    spring.datasource.hikari   — HikariCP connection pool (max 10 connections, 30s timeout)
+    spring.jpa.hibernate.ddl-auto: validate  — JPA checks schema matches entities
+                                               but does NOT auto-create tables
+    spring.flyway.enabled: true              — Flyway runs SQL migrations on startup
+    server.port: 8080                        — API listens on port 8080
+    server.error.include-message: never      — Security: never expose internal error
+                                               messages to API consumers
+    bookworm.jwt.secret          — JWT signing key (must be 32+ bytes)
+    bookworm.jwt.access-ttl-minutes: 15      — Access tokens expire in 15 minutes
+    bookworm.jwt.refresh-ttl-days: 7         — Refresh tokens last 7 days
+    bookworm.cors.allowed-origins            — Frontend URLs allowed to call the API
+    management.endpoints.web.exposure       — Enables /actuator/health and /actuator/info
+    springdoc.swagger-ui.path              — Swagger UI served at /swagger-ui.html
+  IMPORTANCE   : Controls all runtime behaviour of the application.
+
+FILE: backend/src/main/resources/application-h2.yml
+  WHAT IT IS   : Profile-specific configuration that overrides application.yml
+                 when the "h2" Spring profile is active.
+  WHY CREATED  : Allows running the app locally WITHOUT PostgreSQL by switching
+                 to H2 in-memory database. run.bat uses this automatically.
+  KEY OVERRIDES:
+    datasource.url: jdbc:h2:mem:bookworm;MODE=PostgreSQL  — H2 pretending to be Postgres
+    jpa.hibernate.ddl-auto: create-drop    — H2 creates tables on startup from entities
+    flyway.enabled: false                  — H2 doesn't use Flyway migrations
+    h2.console.enabled: true               — Enables browser DB inspector at /h2-console
+    jwt.secret: hardcoded demo value       — OK for local dev only (not production)
+  IMPORTANCE   : Critical for local development. Without this, every developer
+                 would need Docker and PostgreSQL installed.
+
+FILE: backend/src/main/resources/application-docker.yml
+  WHAT IT IS   : Profile-specific config for when the backend runs inside Docker.
+  WHY CREATED  : Docker networking uses service names (db instead of localhost)
+                 to connect containers. This file configures that.
+  ROLE         : Sets DB_URL to point to the db container, uses the docker
+                 Spring profile which docker-compose.yml activates automatically.
+  IMPORTANCE   : Makes backend-to-database communication work inside Docker.
+
+FILE: backend/src/main/resources/application-local.yml
+  WHAT IT IS   : Profile for local PostgreSQL development (not Docker, not H2).
+  WHY CREATED  : Developers who have PostgreSQL installed locally use this profile.
+  ROLE         : Points to localhost:5432 with standard dev credentials.
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 5: BACKEND — DATABASE MIGRATIONS (db/migration/)
+═══════════════════════════════════════════════════════════════════════════════════
+
+These are Flyway SQL migration files. Flyway runs them in version order (V1, V2, V3)
+on every startup and tracks which have been applied. They NEVER run twice.
+
+FILE: db/migration/V1__schema.sql
+  WHAT IT IS   : Creates ALL database tables and indexes.
+  WHY CREATED  : Database schema must be created before anything can be stored.
+  TABLES CREATED:
+    users              — stores registered users (email, bcrypt hash, name, role,
+                         gift_points, is_active)
+    addresses          — delivery addresses for users (line1, city, state, pin, country)
+    refresh_tokens     — JWT refresh tokens stored as SHA-256 hashes (NOT plain text)
+    categories         — book categories with parent_id for hierarchy (Fiction > Romance)
+    authors            — book authors (name, slug, bio, photo_url, city)
+    publishers         — book publishers
+    books              — main product catalog (title, price, mrp, stock, rating, etc.)
+    book_categories    — many-to-many join between books and categories
+    book_related       — many-to-many self-join for "related books"
+    carts              — shopping cart headers (user_id or session_key for guests)
+    cart_items         — items in a cart (book_id, quantity, price snapshot)
+    orders             — placed orders with shipping address snapshot, totals, status
+    order_items        — line items in an order (title snapshot preserved even if book deleted)
+    coupons            — discount coupons (FLAT/PERCENT/FREESHIP types)
+    payments           — payment records (CREDIT_CARD/DEBIT_CARD/UPI/WALLET methods)
+    wallet_transactions — gift point credits and debits history
+    shipments          — shipping/tracking records per order
+    shipping_rates     — delivery charge rules by PIN code prefix
+    reviews            — user reviews and ratings for books
+    wishlists          — one wishlist per user
+    wishlist_items     — books saved to wishlist
+    author_follows     — tracks which users follow which authors
+  KEY DESIGN DECISIONS:
+    - Idempotency keys on orders and payments (prevent duplicate charges)
+    - Title snapshot in order_items (order history preserved even if book is deleted)
+    - Shipping address snapshot in orders (snapshot preserved if user changes address)
+    - GIN trigram index on books.title for fast fuzzy text search
+    - All monetary values use NUMERIC(precision, 2) — never floating point
+    - TIMESTAMPTZ (timezone-aware) for all timestamps
+  IMPORTANCE   : Defines the entire data model. Everything else depends on this.
+
+FILE: db/migration/V2__reference_data.sql
+  WHAT IT IS   : Inserts static reference data — categories, shipping rates, coupons.
+  WHY CREATED  : Some data is "configuration" not "application data." It belongs
+                 in migrations so every environment gets it automatically.
+  INSERTS:
+    - Book categories hierarchy (Fiction, Non-Fiction, and all sub-categories)
+    - Shipping rates for major PIN code prefixes
+    - Sample coupon codes (WELCOME100, BOOKWORM15, FREESHIP, etc.)
+  IMPORTANCE   : Without this, the category filter dropdowns would be empty.
+
+FILE: db/migration/V3__seed_data.sql
+  WHAT IT IS   : Inserts demo data — authors, books, users, orders for PostgreSQL.
+  WHY CREATED  : PostgreSQL environments (Docker/production) need demo data for
+                 testing and demos. H2 uses H2DataSeeder.java instead.
+  INSERTS:
+    - Real-looking Indian authors with bios and photos
+    - A full book catalog with prices, ratings, stock quantities
+    - Demo users (admin, priya, arun, newuser) with hashed passwords
+    - Pre-built orders with different statuses (DELIVERED, SHIPPED, PAID)
+  IMPORTANCE   : Makes the app demo-ready out of the box on PostgreSQL.
+
+FILE: data/seed/authors.json
+  WHAT IT IS   : JSON array of 30+ author records used by H2DataSeeder.java.
+  WHY CREATED  : H2 (in-memory) can't use Flyway SQL migrations with complex data.
+                 The H2DataSeeder reads these JSON files and uses JPA to insert data.
+  FIELDS       : name, slug, bio, photoUrl, city
+  IMPORTANCE   : Makes authors visible in the H2/local-dev environment.
+
+FILE: data/seed/books.json
+  WHAT IT IS   : JSON array of 50+ book records used by H2DataSeeder.java.
+  FIELDS       : title, slug, authorSlug, publisherName, categoryNames[], description,
+                 longDescription, pullQuote, isbn, language, format, price, mrp,
+                 coverImageUrl, accentColour, stockQuantity, copiesSold, averageRating,
+                 publishedDate
+  IMPORTANCE   : Provides the catalog for local development and demos.
+
+FILE: data/seed/users.json
+  WHAT IT IS   : JSON array of demo user records with plaintext passwords.
+  WHY CREATED  : Passwords are hashed by H2DataSeeder at runtime using BCrypt,
+                 so they are safe to store in source code as plaintext here.
+  USERS        : admin, priya, arun, newuser with their roles and gift points.
+  IMPORTANCE   : Enables demo logins in local H2 mode.
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 6: BACKEND — SECURITY PACKAGE
+═══════════════════════════════════════════════════════════════════════════════════
+
+FILE: security/JwtTokenProvider.java
+  WHAT IT IS   : Utility class that creates and validates JWT access tokens.
+  WHY CREATED  : Centralises all JWT logic — creation, parsing, validation —
+                 in one place so it's reusable across the app.
+  HOW IT WORKS :
+    - issueAccessToken(email, role): creates a signed JWT with subject=email,
+      claim "role", and expiry = now + 15 minutes. Signs with HMAC-SHA256 key.
+    - parseToken(token): parses and verifies the signature; throws if invalid.
+    - isValid(token): safe wrapper returning boolean (catches JwtException).
+    - extractEmail(token): pulls the "sub" (subject) claim = the user's email.
+  SECURITY     : Uses HMAC-SHA256 (from jjwt library v0.12.6). Secret is
+                 injected from environment variable, never hardcoded.
+  IMPORTANCE   : Core of stateless authentication. Without this, no JWT auth works.
+
+FILE: security/JwtAuthenticationFilter.java
+  WHAT IT IS   : A Spring Security filter that runs on EVERY HTTP request.
+  WHY CREATED  : Spring Security needs to be told who the user is on each request.
+                 This filter does that by reading the JWT from the Authorization header.
+  HOW IT WORKS :
+    1. Reads "Authorization: Bearer <token>" from the request header.
+    2. If no token or invalid, passes the request through unauthenticated.
+    3. If token is valid, extracts the email.
+    4. Loads the UserDetails from the database.
+    5. Sets the authentication in Spring's SecurityContext.
+    6. The rest of Spring Security (role checks, etc.) now works automatically.
+  EXTENDS      : OncePerRequestFilter — guaranteed to run exactly once per request.
+  IMPORTANCE   : Every protected API call goes through this. It's the gatekeeper.
+
+FILE: security/BookwormUserDetailsService.java
+  WHAT IT IS   : Implements Spring Security's UserDetailsService interface.
+  WHY CREATED  : Spring Security's authentication framework requires this to
+                 look up a user by username (email in our case).
+  HOW IT WORKS : Calls userRepository.findByEmail(), converts User entity
+                 into a Spring Security UserDetails object with the user's
+                 role as a GrantedAuthority (ROLE_ADMIN or ROLE_CUSTOMER).
+  IMPORTANCE   : Bridges our User entity to Spring Security's auth system.
+
+FILE: config/SecurityConfig.java
+  WHAT IT IS   : Defines ALL security rules for the application.
+  WHY CREATED  : Centralises which endpoints are public, which require login,
+                 and which require ADMIN role.
+  KEY RULES:
+    PUBLIC (no login needed):
+      GET /api/v1/books/**         — anyone can browse books
+      GET /api/v1/authors/**       — anyone can see authors
+      GET /api/v1/categories       — category list for filter dropdowns
+      GET /api/v1/recommendations  — homepage recommendations
+      /api/v1/auth/**              — login, register, refresh token
+      /api/v1/cart/**              — cart works for guests too
+      /swagger-ui/**, /v3/api-docs — API documentation
+      /actuator/health             — health check for load balancers
+    ADMIN ONLY:
+      /api/v1/admin/**             — book management, user management
+    EVERYTHING ELSE:
+      Requires a valid JWT (orders, payments, wishlist, addresses)
+    OTHER SETTINGS:
+      CSRF disabled (REST APIs don't need it — no cookies with session)
+      STATELESS session management (no server-side session, JWT-only)
+      BCrypt with cost factor 12 for password hashing
+      CORS configured to allow requests from the React frontend URL
+  IMPORTANCE   : Without this, either everything is wide open or nothing works.
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 7: BACKEND — COMMON PACKAGE
+═══════════════════════════════════════════════════════════════════════════════════
+
+FILE: common/AuditableEntity.java
+  WHAT IT IS   : Base class for entities that need created_at / updated_at timestamps.
+  WHY CREATED  : Rather than duplicating @CreatedDate / @LastModifiedDate on every
+                 entity, they extend this class once.
+  ROLE         : Uses JPA @EntityListeners and Spring Data @EnableJpaAuditing to
+                 auto-populate timestamps on create and update.
+  IMPORTANCE   : DRY principle — eliminates timestamp boilerplate across all entities.
+
+FILE: common/GlobalExceptionHandler.java
+  WHAT IT IS   : @RestControllerAdvice that catches ALL exceptions across the app
+                 and converts them to proper HTTP responses.
+  WHY CREATED  : Without this, unhandled exceptions would return a default Spring
+                 error response that leaks stack traces and internal details.
+  EXCEPTIONS HANDLED:
+    IdempotentReplayException  → HTTP 200 OK (returns the existing order/payment)
+    ResourceNotFoundException  → HTTP 404 Not Found (book/user/order not found)
+    ConflictException          → HTTP 409 Conflict (duplicate email, out of stock)
+    BusinessRuleException      → HTTP 422 Unprocessable Entity (cart empty, window expired)
+    MethodArgumentNotValidException → HTTP 400 Bad Request (bean validation failures)
+    BadCredentialsException    → HTTP 401 Unauthorized (wrong password)
+    AccessDeniedException      → HTTP 403 Forbidden (non-admin hitting admin endpoint)
+    Exception (catch-all)      → HTTP 500 Internal Server Error (unexpected bugs)
+  RESPONSE FORMAT: RFC 7807 ProblemDetail — a standard JSON error format with
+                   type, title, detail, and instance fields.
+  SECURITY NOTE: Never exposes stack traces or internal system info to API consumers.
+  IMPORTANCE   : Critical for professional API design and security.
+
+FILE: common/ResourceNotFoundException.java
+  WHAT IT IS   : Custom runtime exception thrown when a requested resource doesn't exist.
+  EXAMPLE      : Book not found, User not found, Order not found.
+  MAPS TO      : HTTP 404 in GlobalExceptionHandler.
+
+FILE: common/ConflictException.java
+  WHAT IT IS   : Thrown when there's a data conflict (duplicate or constraint violation).
+  EXAMPLES     : Email already registered, insufficient stock for requested quantity.
+  MAPS TO      : HTTP 409 Conflict.
+
+FILE: common/BusinessRuleException.java
+  WHAT IT IS   : Thrown when a business rule is violated.
+  EXAMPLES     : Cart is empty at checkout, order cancellation window has expired,
+                 coupon minimum order not met, payment declined.
+  MAPS TO      : HTTP 422 Unprocessable Entity.
+
+FILE: common/IdempotentReplayException.java
+  WHAT IT IS   : Special exception used for idempotency replay detection.
+  WHY CREATED  : When a client replays a request with the same Idempotency-Key
+                 (e.g., user double-clicks "Place Order"), we catch this exception
+                 and return the original response instead of creating a duplicate order.
+  MAPS TO      : HTTP 200 OK (returns the already-existing result).
+  IMPORTANCE   : Prevents double-charges and duplicate orders — critical for payments.
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 8: BACKEND — MEMBER/AUTH DOMAIN
+═══════════════════════════════════════════════════════════════════════════════════
+
+ENTITIES:
+  entity/User.java
+    - Maps to the `users` table.
+    - Fields: id, email, passwordHash, firstName, lastName, phone, role (GUEST/CUSTOMER/ADMIN),
+              giftPoints, isActive, createdAt, updatedAt.
+    - Role is an enum — enforces only valid roles.
+    - giftPoints: earned from purchases (2% cashback), redeemable at checkout.
+
+  entity/Address.java
+    - Maps to `addresses` table.
+    - Fields: id, user (FK), line1, line2, city, state, pin, country, label, isDefault.
+    - label: friendly name like "Home", "Office".
+    - isDefault: true for the pre-selected address at checkout.
+
+  entity/RefreshToken.java
+    - Maps to `refresh_tokens` table.
+    - Stores the SHA-256 hash of the refresh token, NOT the raw token.
+    - Fields: tokenHash, expiresAt, revoked.
+    - Revoked flag: tokens are single-use (refresh rotates the token).
+
+SERVICES:
+  service/AuthService.java
+    - register(): checks email uniqueness → saves user with BCrypt-hashed password
+                  → issues JWT pair (access + refresh).
+    - login(): delegates to Spring Security's AuthenticationManager → issues JWT pair.
+    - refresh(): validates refresh token hash → revokes old token → issues new JWT pair.
+                 Token rotation: every refresh creates a new refresh token.
+    - logout(): marks refresh token as revoked in the database.
+    - currentUserProfile(): returns the logged-in user's profile data.
+    - generateSecureToken(): uses SecureRandom (cryptographically secure) to generate
+                             the raw refresh token as a URL-safe Base64 string.
+    - sha256(): hashes the refresh token before storing — even if the DB is breached,
+                raw tokens cannot be extracted.
+
+  service/AddressService.java
+    - CRUD for user delivery addresses.
+    - Enforces ownership: users can only see/edit their OWN addresses.
+    - setDefault(): ensures only one address is the default at a time.
+
+CONTROLLERS:
+  controller/AuthController.java
+    - POST /api/v1/auth/register  — new user registration
+    - POST /api/v1/auth/login     — login, returns JWT pair
+    - POST /api/v1/auth/refresh   — get new access token using refresh token
+    - POST /api/v1/auth/logout    — revoke refresh token
+    - GET  /api/v1/auth/me        — get current user's profile
+
+  controller/AddressController.java
+    - GET    /api/v1/addresses      — list user's addresses
+    - POST   /api/v1/addresses      — create new address
+    - PUT    /api/v1/addresses/{id} — update address
+    - DELETE /api/v1/addresses/{id} — delete address
+
+DTOs (Data Transfer Objects):
+  LoginRequest      — { email, password }
+  RegisterRequest   — { firstName, lastName, email, password }
+  TokenResponse     — { accessToken, refreshToken, expiresIn }
+  RefreshRequest    — { refreshToken }
+  UserProfileResponse — { id, email, firstName, lastName, phone, role, giftPoints }
+  AddressRequest    — { line1, line2, city, state, pin, country, label, isDefault }
+  AddressResponse   — same fields as AddressRequest plus id
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 9: BACKEND — CATALOG DOMAIN
+═══════════════════════════════════════════════════════════════════════════════════
+
+WHAT IT DOES : Manages the book catalog — browsing, searching, filtering, admin CRUD.
+
+ENTITIES:
+  Book.java      — Main product entity. All book metadata: title, slug, price, mrp,
+                   coverImageUrl, accentColour, stockQuantity, copiesSold, averageRating,
+                   format (PAPERBACK/HARDCOVER/EBOOK), language, isbn, publishedDate,
+                   isActive flag, description, longDescription, pullQuote.
+  Author.java    — Author entity: name, slug, bio, photoUrl, city.
+  Category.java  — Category with parent (for hierarchy), slug, sortOrder.
+  Publisher.java — Publisher name.
+
+SERVICES:
+  service/CatalogService.java
+    - getBooks(): paged book listing with filters (category, author, format, language,
+                  minPrice/maxPrice, minRating, inStock) and sorting (price, rating,
+                  newest, bestseller). Uses Spring Data JPA Specification (dynamic queries).
+    - getBook(slug): single book detail with wishlist status for logged-in users.
+    - searchBooks(): trigram-based full-text search on title (uses GIN index).
+    - toSummary(): converts Book entity → BookSummaryResponse DTO, optionally
+                   includes delivery date estimate.
+    - deliveryDateFor(pin): calculates estimated delivery date for a given PIN code.
+
+CONTROLLERS:
+  controller/CatalogController.java (public endpoints)
+    - GET /api/v1/books                  — paginated book listing with filters
+    - GET /api/v1/books/{slug}           — book detail page
+    - GET /api/v1/books/search?q=query   — full-text search
+    - GET /api/v1/categories             — category tree for sidebar
+    - GET /api/v1/authors                — author list
+    - GET /api/v1/authors/{slug}         — author detail + their books
+    - GET /api/v1/publishers             — publisher list
+
+  controller/AdminController.java (ADMIN-only endpoints)
+    - POST   /api/v1/admin/books         — create new book
+    - PUT    /api/v1/admin/books/{id}    — update book details
+    - PATCH  /api/v1/admin/books/{id}    — partial update (e.g., update stock)
+    - DELETE /api/v1/admin/books/{id}    — soft-delete (sets isActive=false)
+
+DTOs:
+  BookSummaryResponse  — compact card view (id, title, author, price, mrp, rating, cover)
+  BookDetailResponse   — full detail view (adds isbn, longDescription, pullQuote, publisher)
+  BookWriteRequest     — admin create/update payload
+  AuthorSummaryResponse, AuthorDetailResponse, CategorySummaryResponse, PublisherSummaryResponse
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 10: BACKEND — CART DOMAIN
+═══════════════════════════════════════════════════════════════════════════════════
+
+WHAT IT DOES : Shopping cart that works for both guests and logged-in users.
+
+KEY DESIGN:
+  - Guest cart: identified by a session key (UUID) stored in browser localStorage.
+  - User cart: tied to the user's account.
+  - Merge: when a guest logs in, their guest cart items are merged into their user cart.
+  - Status: ACTIVE (in use), MERGED (guest cart after login merge), ABANDONED (old carts).
+
+ENTITIES:
+  Cart.java     — { user (nullable FK), sessionKey, status: ACTIVE/MERGED/ABANDONED }
+  CartItem.java — { cart FK, book FK, quantity, unitPriceSnapshot }
+                  unitPriceSnapshot: price at the time item was added (in case price changes)
+
+SERVICE: service/CartService.java
+  - getOrCreateCart(email, sessionKey): finds existing cart or creates a new one.
+  - addItem(): validates book exists and is active, checks stock, adds or increments.
+  - updateItem(): changes quantity of an existing cart item.
+  - removeItem(): deletes a cart item.
+  - mergeCarts(): when user logs in, merges guest cart into their user cart.
+  - resolveCartForOrder(): gets the active cart ready to be converted to an order.
+  - clearCart(): deletes all items after order is placed.
+  - ensureCartOwnership(): prevents users from modifying other users' carts.
+
+CONTROLLER: controller/CartController.java
+  - GET    /api/v1/cart                  — get current cart
+  - POST   /api/v1/cart/items            — add item to cart
+  - PATCH  /api/v1/cart/items/{itemId}   — update item quantity
+  - DELETE /api/v1/cart/items/{itemId}   — remove item
+  - POST   /api/v1/cart/merge            — merge guest cart after login
+
+DTOs:
+  CartItemRequest  — { bookId, quantity }
+  CartItemPatch    — { quantity }
+  CartMergeRequest — { sessionKey }
+  CartResponse     — { id, sessionKey, items[], itemCount }
+
+SESSION KEY FLOW:
+  1. Frontend generates a random key on first visit, stores in localStorage.
+  2. Every cart API call sends it in the X-Session-Key header.
+  3. On login, CartContext merges the guest cart and removes the session key.
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 11: BACKEND — ORDER DOMAIN
+═══════════════════════════════════════════════════════════════════════════════════
+
+WHAT IT DOES : Places, tracks, cancels orders, and handles re-ordering.
+
+ENTITIES:
+  Order.java     — Stores the full order. Snapshots shipping address at time of order
+                   (so changing address later doesn't affect history).
+                   Status flow: CREATED → PAID → CONFIRMED → SHIPPED → DELIVERED
+                                (can CANCEL from CREATED, PAID, CONFIRMED)
+                   idempotencyKey: prevents duplicate orders on double-clicks.
+                   cancellableUntil: 48-hour cancellation window.
+  OrderItem.java — Line items. titleSnapshot preserves book title even if book deleted.
+  Coupon.java    — Discount coupons (FLAT=fixed amount, PERCENT=percentage, FREESHIP=free delivery).
+
+SERVICES:
+  service/OrderService.java
+    - placeOrder(): the most complex method in the backend. Does:
+        1. Checks idempotency key — returns existing order if replayed
+        2. Validates user and address ownership
+        3. Builds a pricing quote (subtotal, coupon, gift points, tax, delivery)
+        4. Acquires PESSIMISTIC_WRITE locks on all books IN SORTED ORDER
+           (sorted by ID to prevent deadlocks in concurrent orders)
+        5. Checks stock for each book
+        6. Decrements stock
+        7. Creates Order and OrderItem records
+        8. Debits gift points if used
+        9. Increments coupon usage counter
+       10. Clears the cart
+    - cancelOrder(): validates 48-hour window, restores stock, refunds gift points.
+    - reorder(): adds all items from a past order back to the cart.
+    - listOrders(): paginated order history for a user.
+    - generateOrderNumber(): format "BW-YYYY-NNNNNN" (e.g., BW-2025-000201).
+
+  service/PricingService.java
+    - quoteCheckout(): calculates the full checkout price breakdown:
+        subtotal = sum of (book.price × quantity)
+        coupon discount = flat amount, or percentage (capped at maxDiscount)
+        gift points discount = 1 point = ₹1
+        tax = 12.36% GST on (subtotal - coupon - gift points)
+        delivery charge = from shipping_rates table (free if order above threshold)
+        totalAmount = subtotal - coupon - giftDiscount + tax + deliveryCharge
+    - applyCoupon(): validates coupon (active, in date, not exceeded usage limit,
+                     meets minimum order value) then calculates discount.
+
+CONTROLLER: controller/OrderController.java
+  - POST /api/v1/orders               — place order (Idempotency-Key header required)
+  - GET  /api/v1/orders               — my order history (paginated)
+  - GET  /api/v1/orders/{orderNumber} — single order detail
+  - POST /api/v1/orders/{orderNumber}/cancel — cancel order
+  - POST /api/v1/orders/{orderNumber}/reorder — reorder (add to cart)
+  - POST /api/v1/checkout/quote       — get price quote before placing order
+  - POST /api/v1/coupons/validate     — validate a coupon code
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 12: BACKEND — PAYMENT DOMAIN
+═══════════════════════════════════════════════════════════════════════════════════
+
+WHAT IT DOES : Simulates a payment gateway. Processes and records all payments.
+
+ENTITIES:
+  Payment.java         — Payment record per order.
+                         Method: CREDIT_CARD, DEBIT_CARD, UPI, WALLET
+                         Status: INITIATED, SUCCESS, FAILED, REFUNDED
+                         cardLast4, maskedReference (UPI VPA), transactionReference
+                         idempotencyKey: prevents double-charging.
+  WalletTransaction.java — Every gift point movement (CREDIT or DEBIT) is logged here.
+                            reason: "Earned on order BW-2025-000001" or "Redeemed..."
+
+SERVICES:
+  service/PaymentService.java
+    - initiatePayment(): checks idempotency → calls PaymentGateway.settle() →
+                         on SUCCESS: sets order to PAID, credits 2% gift points.
+                         on FAILURE: records FAILED payment, throws BusinessRuleException.
+    - creditGiftPoints(): 2% of order total → credited as integer points → logged.
+    - refundPayment(): transitions payment to REFUNDED status.
+
+  service/PaymentGateway.java (interface)
+    - Single method: boolean settle(Payment payment)
+    - Abstraction: production would implement this with a real payment provider.
+
+  service/SimulatedPaymentGateway.java
+    - Implements PaymentGateway for local/demo use.
+    - DECLINE LOGIC: if card number contains "0000 0000 0000 0002" (last 4 = "0002"),
+                     payment is declined. All other cards succeed.
+    - This allows demo testing of both success and failure paths.
+
+CONTROLLER: controller/PaymentController.java
+  - POST /api/v1/payments/initiate        — initiate payment for an order
+  - GET  /api/v1/payments/{reference}     — get payment status
+  - POST /api/v1/payments/{reference}/refund — admin refund
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 13: BACKEND — SHIPPING DOMAIN
+═══════════════════════════════════════════════════════════════════════════════════
+
+ENTITIES:
+  Shipment.java     — Tracking record: courierName, trackingNumber,
+                       status (PENDING/DISPATCHED/IN_TRANSIT/DELIVERED/RETURNED),
+                       shippedAt, expectedDeliveryDate, deliveredAt.
+  ShippingRate.java — Rate rules by PIN prefix (first 3 digits of PIN code).
+                       baseRate (₹ delivery fee), freeAboveAmount (free delivery threshold),
+                       etaDays (estimated transit days), isDefault (fallback rate).
+
+SERVICE: service/ShippingService.java
+  - rateForPin(pin): looks up shipping_rates by pin_prefix (first 3 chars).
+                     Falls back to the default rate if no specific rate found.
+  - deliveryDate(etaDays): adds business days from today to estimate delivery.
+  - getEstimate(pin): returns the full shipping estimate (rate + delivery date).
+
+CONTROLLER: controller/ShippingController.java
+  - GET  /api/v1/shipping/estimate?pin=  — estimate before checkout (public)
+  - GET  /api/v1/shipping/tracking/{orderNumber} — track a shipment
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 14: BACKEND — REVIEW, WISHLIST, RECOMMENDATION, WRITER-FOLLOW DOMAINS
+═══════════════════════════════════════════════════════════════════════════════════
+
+REVIEW DOMAIN:
+  Review.java       — { book, user, rating (1–5), body (up to 100 chars), createdAt }
+                       UNIQUE constraint: one review per user per book.
+  ReviewService.java — submit review, list reviews for a book, compute averageRating
+                       update on book after new review.
+  ReviewController.java
+    - GET  /api/v1/books/{slug}/reviews  — list reviews
+    - POST /api/v1/books/{slug}/reviews  — submit review (auth required)
+
+WISHLIST DOMAIN:
+  Wishlist.java, WishlistItem.java
+    — One wishlist per user. Items are books.
+  WishlistService.java — add book, remove book, list wishlist items.
+  WishlistController.java
+    - GET    /api/v1/wishlist              — my wishlist
+    - POST   /api/v1/wishlist/items        — add book to wishlist
+    - DELETE /api/v1/wishlist/items/{bookId} — remove from wishlist
+
+RECOMMENDATION DOMAIN:
+  RecommendationService.java
+    ALGORITHM (documented in the code):
+      score = (categoryOverlap × 40) + (authorMatch × 30)
+            + (averageRating × 10)  + (log(copiesSold + 1) × 5)
+
+      categoryOverlap: fraction of candidate book's categories that match
+                       the user's purchase history categories (0.0 – 1.0)
+      authorMatch: 1.0 if any ordered book shares the author, else 0.0
+      averageRating: raw book rating (0.0 – 5.0)
+      popularity: natural log dampens runaway popular books
+
+      FALLBACK: if user has no order history → returns top-rated books.
+      EXCLUSIONS: out-of-stock, already owned, in cart books are excluded.
+
+    Methods:
+      recommendForUser(email, size, pin) — personalised recs
+      bestsellers(size, pin)             — top by copies sold
+      newLaunches(size, pin)             — recently published
+
+  RecommendationController.java
+    - GET /api/v1/recommendations/personalised  — homepage "For You" section
+    - GET /api/v1/recommendations/bestsellers   — homepage bestsellers row
+    - GET /api/v1/recommendations/new-launches  — homepage new arrivals row
+
+AUTHOR-FOLLOW DOMAIN (in catalog/member packages):
+  author_follows table: (user_id, author_id, followed_at)
+  Service methods:
+    followAuthor(email, authorSlug)   — adds row to author_follows
+    unfollowAuthor(email, authorSlug) — removes row
+    getFollowedAuthors(email)         — list of followed authors with their books
+  Controller endpoints:
+    - POST   /api/v1/authors/{slug}/follow   — follow an author
+    - DELETE /api/v1/authors/{slug}/follow   — unfollow
+    - GET    /api/v1/authors/followed        — my followed authors ("My Writers" page)
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 15: BACKEND — CONFIG PACKAGE
+═══════════════════════════════════════════════════════════════════════════════════
+
+FILE: config/SecurityConfig.java  (fully described in Section 6)
+
+FILE: config/H2DataSeeder.java
+  WHAT IT IS   : Spring CommandLineRunner that seeds ALL data for H2/local mode.
+  WHY CREATED  : H2 in-memory database starts empty each time. Flyway V3 SQL
+                 migration works for PostgreSQL but not H2. This Java seeder
+                 uses JPA repositories to insert all demo data programmatically.
+  PROFILE      : @Profile("h2") — ONLY runs when spring.profiles.active=h2.
+  WHAT IT SEEDS:
+    1. Book categories (Fiction, Non-Fiction + all 22 subcategories)
+    2. Publishers (8 Indian publishers)
+    3. Authors (from authors.json — 30+ authors)
+    4. Books (from books.json — 50+ books)
+    5. Users (from users.json — admin, priya, arun, newuser)
+    6. Addresses for priya (Bengaluru home address)
+    7. Coupons: WELCOME100 (₹100 flat), BOOKWORM15 (15% up to ₹150)
+    8. Shipping rates (Bengaluru: free, Delhi: ₹40 delivery)
+    9. Pre-built orders for priya (one DELIVERED, one SHIPPED with tracking)
+   10. Payments and Shipment records for those orders
+  IMPORTANCE   : Without this, H2 mode starts with zero data and nothing works.
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 16: BACKEND — TEST FILES
+═══════════════════════════════════════════════════════════════════════════════════
+
+FILE: test/java/com/bookworm/BookwormApplicationTests.java
+  WHAT IT IS   : Smoke test that verifies the Spring context loads without errors.
+  WHY CREATED  : Catches any wiring/configuration mistakes that would prevent startup.
+  IMPORTANCE   : CI gate — if Spring context fails to load, the build fails.
+
+FILE: test/java/com/bookworm/order/PricingServiceTest.java
+  WHAT IT IS   : Unit tests for PricingService's checkout calculation logic.
+  TESTS:
+    - Flat coupon discount calculation
+    - Percent coupon with maxDiscount cap
+    - Gift points deduction
+    - Free shipping threshold
+    - Tax (GST) calculation
+    - Combined: coupon + gift points + shipping + tax
+  WHY IMPORTANT: Pricing logic with money must be tested with exact precision.
+                 A bug here could over/under-charge customers.
+
+DIRECTORY: test/java/com/bookworm/integration/
+  WHAT IT IS   : Integration tests using Testcontainers (real PostgreSQL in Docker).
+  WHY CREATED  : Unit tests with mocks can't catch SQL query bugs or Flyway issues.
+                 Testcontainers starts a real PostgreSQL instance during tests.
+  IMPORTANCE   : Catches database-level bugs that unit tests miss.
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 17: FRONTEND — OVERVIEW
+═══════════════════════════════════════════════════════════════════════════════════
+
+The frontend is a React 18 Single Page Application (SPA) built with:
+  - Vite: Fast build tool and dev server (replaces Create React App)
+  - TypeScript: Type-safe JavaScript
+  - TailwindCSS: Utility-first CSS framework
+  - React Router v6: Client-side routing
+  - TanStack React Query: Server state management (caching, loading states)
+  - Axios: HTTP client for API calls
+  - Context API: Global state for auth, cart, and theme
+
+Architecture:
+  src/
+    main.tsx          — Entry point
+    App.tsx           — Root component with providers and routing
+    api/              — All API calls
+    components/       — Reusable UI components
+    context/          — Global state providers
+    features/         — Page components (one folder per route)
+    layouts/          — Page layout wrappers
+    styles/           — Global CSS
+    types/            — TypeScript interfaces
+    hooks/            — Custom React hooks
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 18: FRONTEND — ENTRY POINT AND ROOT FILES
+═══════════════════════════════════════════════════════════════════════════════════
+
+FILE: frontend/src/main.tsx
+  WHAT IT IS   : The very first JavaScript file that runs in the browser.
+  WHY CREATED  : React needs a DOM mount point. This file finds <div id="root">
+                 in index.html and renders the entire React app into it.
+  WHAT IT DOES : Imports globals.css, wraps App in React.StrictMode (extra warnings in dev),
+                 calls ReactDOM.createRoot().render().
+  IMPORTANCE   : If this file breaks, the entire frontend goes blank.
+
+FILE: frontend/index.html
+  WHAT IT IS   : The single HTML page that the entire SPA lives in.
+  WHY CREATED  : Browsers need an HTML file. Vite uses this as the template.
+  CONTENT      : <div id="root"> (where React mounts), <script type="module"> linking
+                 to main.tsx, meta tags, favicon, title "ShelfSpace".
+  IMPORTANCE   : The foundation of the frontend.
+
+FILE: frontend/src/App.tsx
+  WHAT IT IS   : The root React component. Sets up providers and routing.
+  WHY CREATED  : Centralises the provider tree and all route definitions.
+  PROVIDER NESTING (outermost first):
+    QueryClientProvider  — React Query cache, staleTime=2min, retry=1
+    ThemeProvider        — Dark/light mode state
+    AuthProvider         — User authentication state
+    CartProvider         — Shopping cart state
+    BrowserRouter        — URL-based routing
+  ROUTES DEFINED:
+    /                    — HomePage
+    /catalogue           — CataloguePage (all books)
+    /catalogue/:category — CataloguePage filtered by category
+    /books/:slug         — ProductDetailPage (single book)
+    /cart                — CartPage
+    /login               — LoginPage
+    /payment/:orderNumber       — PaymentPage (PROTECTED)
+    /orders/success/:orderNumber — OrderSuccessPage (PROTECTED)
+    /orders              — MyOrdersPage (PROTECTED)
+    /my-orders           — MyOrdersPage (PROTECTED, alias)
+    /wishlist            — WishlistPage (PROTECTED)
+    /writers             — MyWritersPage (PROTECTED)
+    *                    — NotFoundPage (404)
+  IMPORTANCE   : Defines the entire navigation structure of the app.
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 19: FRONTEND — API LAYER (src/api/)
+═══════════════════════════════════════════════════════════════════════════════════
+
+FILE: api/client.ts
+  WHAT IT IS   : Configured Axios instance used for ALL API calls.
+  WHY CREATED  : Centralises HTTP configuration, auth headers, and token refresh logic.
+  KEY FEATURES:
+    baseURL: reads from VITE_API_BASE_URL env var (defaults to /api/v1)
+    Request interceptor: attaches "Authorization: Bearer <token>" from localStorage
+                         attaches "X-Session-Key: <key>" for guest cart support
+    Response interceptor (401 handling):
+      - On 401: automatically tries to refresh the access token using the refresh token
+      - If refresh succeeds: retries the original request with the new token
+      - If refresh fails: clears all tokens, fires "auth:logout" custom event
+      - Queue: if multiple requests 401 at the same time, queues them all and
+               processes them after the single refresh completes (avoids race conditions)
+  IMPORTANCE   : Without the token refresh logic, users would be logged out every
+                 15 minutes. This makes JWT seamless.
+
+FILE: api/endpoints.ts
+  WHAT IT IS   : ALL API endpoint functions — one module exported per domain.
+  WHY CREATED  : Centralises every backend call in typed functions.
+                 Components don't need to know API URLs or request shapes.
+  EXPORTS:
+    authApi    — login, register, getProfile, logout
+    cartApi    — getCart, addItem, updateItem, removeItem, mergeCart
+    addressApi — getAddresses, createAddress, updateAddress, deleteAddress
+    pricingApi — getQuote, validateCoupon
+    orderApi   — placeOrder (with idempotency key), getOrder, getMyOrders,
+                 cancelOrder
+    paymentApi — initiatePayment (with idempotency key)
+    shippingApi — getEstimate, getTracking
+    recommendationApi — getPersonalised, getBestsellers, getNewLaunches
+    wishlistApi — getWishlist, addToWishlist, removeFromWishlist
+  NOTE         : orderApi and paymentApi auto-generate idempotency keys using
+                 crypto.randomUUID() — preventing double-orders on retry.
+
+FILE: api/catalog.ts
+  WHAT IT IS   : API functions specific to the book catalog.
+  EXPORTS      : getBooks (with all filter/sort params), getBook, searchBooks,
+                 getCategories, getAuthors, getAuthor, followAuthor, unfollowAuthor.
+
+FILE: api/index.ts
+  WHAT IT IS   : Re-exports everything from the api/ folder as one import.
+  PURPOSE      : Components can do: import { authApi, cartApi } from '@/api'
+                 instead of importing from each file individually.
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 20: FRONTEND — TYPES (src/types/index.ts)
+═══════════════════════════════════════════════════════════════════════════════════
+
+FILE: types/index.ts
+  WHAT IT IS   : ALL TypeScript type definitions for the entire frontend.
+  WHY CREATED  : TypeScript needs to know the shape of every API response and
+                 request. Centralising all types prevents inconsistency.
+  KEY TYPES:
+    User            — id, email, firstName, lastName, phone, role, giftPoints
+    AuthTokens      — accessToken, refreshToken, expiresIn
+    CategorySummary — id, name, slug, children[] (tree structure)
+    AuthorSummary   — id, name, slug, photoUrl
+    AuthorDetail    — extends AuthorSummary + bio, city, followed
+    BookSummary     — id, title, slug, author, price, mrp, coverImageUrl, rating
+    BookDetail      — extends BookSummary + publisher, longDescription, pullQuote,
+                       isbn, publishedDate, isWishlisted
+    PageMeta<T>     — Spring Page wrapper: content[], page, size, totalElements,
+                       totalPages
+    Cart, CartItem  — cart structure
+    Address         — delivery address
+    QuoteRequest/Response — checkout pricing request/response
+    Order, OrderItem, OrderStatus — order structures
+    PaymentResponse — payment result
+    ShippingEstimate, ShipmentResponse — shipping structures
+    Review, ReviewRequest — review types
+    Wishlist        — { items: BookSummary[] }
+  IMPORTANCE   : Every component that uses API data relies on these types.
+                 TypeScript enforces at compile time that nothing is misused.
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 21: FRONTEND — CONTEXT (Global State)
+═══════════════════════════════════════════════════════════════════════════════════
+
+FILE: context/AuthContext.tsx
+  WHAT IT IS   : React Context that holds the logged-in user's state globally.
+  WHY CREATED  : Without a context, every component would have to fetch the user
+                 profile separately. This shares it across the entire app.
+  STATE:
+    user: User | null      — the logged-in user (or null if not logged in)
+    isAuthenticated: bool  — derived from !!user
+    isLoading: bool        — true while fetching profile on app startup
+  PERSISTENCE  : On startup, reads bw_user from localStorage (cached profile).
+                 Fetches fresh profile from API if access token exists.
+  LOGIN FLOW:
+    1. POST /auth/login → get tokens
+    2. Store tokens in localStorage
+    3. GET /auth/me → get user profile
+    4. Store user in state and localStorage
+  LOGOUT FLOW:
+    1. POST /auth/logout → revoke refresh token
+    2. Clear all localStorage keys (bw_access_token, bw_refresh_token, bw_user)
+    3. Set user to null
+  EXPOSES: user, isAuthenticated, isLoading, login(), register(), logout(),
+           refreshProfile()
+  IMPORTANCE   : Header, ProtectedRoute, CartContext all depend on this.
+
+FILE: context/CartContext.tsx
+  WHAT IT IS   : React Context managing the shopping cart globally.
+  WHY CREATED  : Cart data is needed in the Header (item count badge), CartPage,
+                 ProductDetailPage, and CheckoutPage. Context avoids prop-drilling.
+  GUEST CART   : Generates a random session key (bw_session_key) on first visit.
+                 This key goes in X-Session-Key header on all cart requests.
+  LOGIN MERGE  : When isAuthenticated changes to true, merges the guest cart
+                 into the user's cart via POST /cart/merge, then removes session key.
+  STATE        : cart (Cart | null), itemCount (number), isLoading
+  EXPOSES      : cart, itemCount, isLoading, addItem(), updateItem(),
+                 removeItem(), refreshCart(), clearCart()
+  IMPORTANCE   : The cart badge count in the Header reads from this context.
+
+FILE: context/ThemeContext.tsx
+  WHAT IT IS   : React Context for dark/light mode toggle.
+  WHY CREATED  : Theme needs to be accessible from Header (toggle button) and
+                 applied to the root HTML element everywhere.
+  HOW IT WORKS : Toggles class "dark" on <html> element. TailwindCSS uses this
+                 to switch to dark variants. Persists preference in localStorage.
+  EXPOSES      : theme ('light' | 'dark'), toggleTheme()
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 22: FRONTEND — COMPONENTS (Reusable UI)
+═══════════════════════════════════════════════════════════════════════════════════
+
+FILE: components/Header.tsx
+  WHAT IT IS   : Top navigation bar, visible on every page.
+  FEATURES     :
+    - Brand logo (SS) and "ShelfSpace" title linking to /
+    - Navigation links: Catalogue, My Orders, My Wishlist, My Writers
+    - Dark/light mode toggle button
+    - Cart icon with item count badge
+    - Sign In button (if not logged in) or user dropdown (if logged in)
+    - User dropdown shows: name, email, gift points, nav links, Sign Out button
+    - Sticky positioning: stays at top while scrolling
+    - Backdrop blur for glassmorphism effect
+  USES CONTEXT : useAuth, useCart, useTheme
+
+FILE: components/Footer.tsx
+  WHAT IT IS   : Bottom footer with site info, links, copyright.
+  ROLE         : Provides quick navigation links and brand information.
+
+FILE: components/ProtectedRoute.tsx
+  WHAT IT IS   : Wrapper component that guards authenticated-only routes.
+  HOW IT WORKS :
+    - If isLoading: shows a spinning loader (waits for auth check)
+    - If not authenticated: redirects to /login with the original URL
+                            saved in location.state.from (for post-login redirect)
+    - If authenticated: renders the wrapped children component
+  USED IN App.tsx: wraps PaymentPage, OrderSuccessPage, MyOrdersPage, WishlistPage, MyWritersPage
+  IMPORTANCE   : Security — prevents unauthenticated users from accessing order/payment pages.
+
+FILE: components/BookCard.tsx
+  WHAT IT IS   : Reusable card component for displaying a book in grid/list views.
+  DISPLAYS     : Cover image, title, author, price, MRP (crossed out), rating,
+                 format badge, delivery estimate, "Add to Cart" button.
+
+FILE: components/FilterRow.tsx
+  WHAT IT IS   : Horizontal filter bar for the catalogue page.
+  FILTERS      : Sort order, format (Paperback/Hardcover/Ebook), language,
+                 in-stock only toggle.
+
+FILE: components/Sidebar.tsx
+  WHAT IT IS   : Left sidebar for catalogue page with category tree navigation.
+  FEATURES     : Expandable category tree (Fiction → Romance, Mystery, etc.),
+                 price range slider, min rating filter.
+
+FILE: components/HeroStrip.tsx
+  WHAT IT IS   : Full-width promotional banner strip on the homepage.
+
+FILE: components/Modal.tsx
+  WHAT IT IS   : Reusable modal dialog component (overlay + content box).
+  USED FOR     : Address management, coupon input, confirmation dialogs.
+
+FILE: components/QuantityStepper.tsx
+  WHAT IT IS   : +/- quantity input with min/max validation.
+  USED IN      : Cart items, product detail page.
+
+FILE: components/StarRating.tsx
+  WHAT IT IS   : Renders 1–5 star visual rating display.
+  USED IN      : Book cards, reviews section, product detail.
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 23: FRONTEND — LAYOUT
+═══════════════════════════════════════════════════════════════════════════════════
+
+FILE: layouts/MainLayout.tsx
+  WHAT IT IS   : The shell layout that wraps every page.
+  STRUCTURE    :
+    <div> (full height flex column)
+      <Header />          — top navigation
+      <main>              — page content area (max-width 7xl, responsive padding)
+        <Outlet />        — React Router outlet: renders the current page component
+      </main>
+      <Footer />          — bottom footer
+  WHY CREATED  : Using a layout route in React Router v6 means Header and Footer
+                 are rendered ONCE for all pages, not duplicated in every page file.
+  IMPORTANCE   : Every page is rendered inside this. It defines the overall look.
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 24: FRONTEND — FEATURE PAGES
+═══════════════════════════════════════════════════════════════════════════════════
+
+features/home/HomePage.tsx
+  ROUTE  : /
+  PURPOSE: Landing page with 3 horizontal book carousels:
+           - "For You" (personalised recommendations or top-rated if not logged in)
+           - "Bestsellers" (top by copies sold)
+           - "New Launches" (recently published)
+  USES   : recommendationApi.getPersonalised, getBestsellers, getNewLaunches
+  ALSO   : HeroStrip banner, category quick-links
+
+features/catalogue/CataloguePage.tsx
+  ROUTE  : /catalogue, /catalogue/:categorySlug
+  PURPOSE: Full book catalog with search, filters, and sorting.
+  FEATURES:
+    - URL-driven filters (URL changes when filters applied → shareable/bookmark-able)
+    - Debounced search (waits 300ms before querying to reduce API calls)
+    - Category sidebar with hierarchy
+    - Filter row (format, language, sort, in-stock toggle)
+    - Infinite scroll OR pagination (page buttons)
+    - Each result shows BookCard
+  USES   : catalogApi.getBooks with all filter params
+
+features/product/ProductDetailPage.tsx
+  ROUTE  : /books/:slug
+  PURPOSE: Single book detail page — full information and purchase actions.
+  FEATURES:
+    - Cover image, title, author, publisher, ISBN, format, language
+    - Price, MRP, discount percentage
+    - Long description, pull quote
+    - Average rating and review list
+    - Delivery estimate by PIN code
+    - "Add to Cart" button (with quantity stepper)
+    - "Add to Wishlist" / "Remove from Wishlist" toggle
+    - Submit review (authenticated users only)
+    - Related books section
+
+features/cart/CartPage.tsx
+  ROUTE  : /cart
+  PURPOSE: Shopping cart review before checkout.
+  FEATURES:
+    - List all cart items with covers, prices, quantities
+    - +/- quantity buttons (calls CartContext.updateItem)
+    - Remove item button
+    - Order summary sidebar (subtotal, estimated tax)
+    - "Proceed to Checkout" → place order → redirect to /payment/:orderNumber
+
+features/auth/LoginPage.tsx
+  ROUTE  : /login
+  PURPOSE: Login and registration forms.
+  FEATURES:
+    - Toggle between Login and Register tabs
+    - Login: email, password → calls AuthContext.login()
+    - Register: firstName, lastName, email, password → calls AuthContext.register()
+    - After login/register: redirects to the page the user was trying to visit
+                            (using location.state.from from ProtectedRoute redirect)
+    - Error messages for wrong credentials
+
+features/payment/PaymentPage.tsx
+  ROUTE  : /payment/:orderNumber (PROTECTED)
+  PURPOSE: Payment form for completing an order.
+  FEATURES:
+    - Shows order summary (items, totals)
+    - Payment method selection: Credit Card, Debit Card, UPI, Wallet
+    - Credit/Debit card form: card number, expiry, CVV, name
+    - UPI form: VPA input
+    - Test card shown: 4000 0000 0000 0002 to test decline
+    - On success: redirects to /orders/success/:orderNumber
+
+features/order/OrderSuccessPage.tsx
+  ROUTE  : /orders/success/:orderNumber (PROTECTED)
+  PURPOSE: Confirmation page shown after successful payment.
+  SHOWS  : Order number, items, delivery estimate, "View All Orders" link.
+
+features/order/MyOrdersPage.tsx
+  ROUTE  : /orders (PROTECTED)
+  PURPOSE: Full order history for the logged-in user.
+  FEATURES:
+    - Paginated list of all orders
+    - Order status badges (CREATED, PAID, CONFIRMED, SHIPPED, DELIVERED, CANCELLED)
+    - Expand each order to see items
+    - "Cancel Order" button (if within 48h window and cancellable status)
+    - "Reorder" button (adds all items back to cart)
+    - Shipment tracking link (shows courier and tracking number)
+
+features/wishlist/WishlistPage.tsx
+  ROUTE  : /wishlist (PROTECTED)
+  PURPOSE: Shows all books the user has wishlisted.
+  FEATURES:
+    - Grid of BookCards for wishlisted books
+    - "Remove from Wishlist" button on each
+    - "Add to Cart" from wishlist
+
+features/writers/MyWritersPage.tsx
+  ROUTE  : /writers (PROTECTED)
+  PURPOSE: Lists all authors the user follows.
+  FEATURES:
+    - Author cards with photo, name, bio
+    - "Unfollow" button
+    - Recent books by each followed author
+
+features/common/NotFoundPage.tsx
+  ROUTE  : * (any unmatched route)
+  PURPOSE: Friendly 404 page with a "Go Home" link.
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 25: FRONTEND — STYLES AND CONFIG
+═══════════════════════════════════════════════════════════════════════════════════
+
+FILE: src/styles/globals.css
+  WHAT IT IS   : Global CSS file, loaded in main.tsx.
+  CONTENT      :
+    - @tailwind base, components, utilities (injects TailwindCSS)
+    - CSS custom properties (variables) for the design system:
+        --color-bg, --color-surface, --color-surface-raised
+        --color-border, --color-text-primary, --color-text-muted
+        --color-accent, --color-accent-hover
+    - Both light and dark mode variable sets (dark: class on <html>)
+    - Font imports (system fonts + optional Google Fonts)
+    - Base reset styles
+  IMPORTANCE   : The color system here drives the entire visual theme.
+
+FILE: frontend/vite.config.ts
+  WHAT IT IS   : Vite build tool configuration.
+  KEY SETTINGS :
+    plugins: [react()] — enables React JSX transform and HMR
+    resolve.alias: @/ → src/ — allows import '@/components/...' shortcuts
+    server.proxy: /api/v1 → http://localhost:8080 — proxies API calls to backend
+                  (avoids CORS issues in development — browser thinks everything
+                   is on localhost:5173)
+  IMPORTANCE   : The @ alias and API proxy are used everywhere in the codebase.
+
+FILE: frontend/package.json
+  WHAT IT IS   : Node.js project manifest — lists all npm dependencies.
+  SCRIPTS:
+    dev   : vite            — start dev server with HMR
+    build : tsc && vite build — TypeScript compile then bundle for production
+    test  : vitest          — run unit tests
+  KEY DEPENDENCIES:
+    react, react-dom                — React 18 core
+    react-router-dom                — client-side routing
+    @tanstack/react-query           — server state management
+    axios                           — HTTP client
+    typescript                      — TypeScript language
+    tailwindcss                     — CSS framework
+    vite                            — build tool
+    vitest, @testing-library/react  — test framework
+
+FILE: frontend/tailwind.config.js
+  WHAT IT IS   : TailwindCSS configuration.
+  CUSTOMISATIONS:
+    - content paths (which files Tailwind scans for class names)
+    - darkMode: 'class' (dark mode toggled by .dark on <html>)
+    - extended colors mapping to CSS variables (text-text-primary, bg-surface, etc.)
+    - custom font families (serif for brand, sans for body)
+
+FILE: frontend/tsconfig.json
+  WHAT IT IS   : TypeScript compiler configuration.
+  KEY SETTINGS :
+    target: ES2020           — compile to modern JavaScript
+    strict: true             — enables all strict type checks
+    paths: @/* → src/*       — makes the @ alias work with TypeScript
+    lib: [DOM, ES2020]       — access to browser APIs and modern JS
+
+FILE: frontend/Dockerfile
+  WHAT IT IS   : Instructions for building the frontend into a Docker image.
+  STAGES (multi-stage build):
+    Stage 1 (build): node:18-alpine image, runs npm ci and npm run build
+                     produces dist/ folder with static HTML/CSS/JS
+    Stage 2 (serve): nginx:alpine image, copies dist/ into Nginx web root,
+                     copies nginx.conf, serves the SPA on port 80
+  IMPORTANCE   : Enables running the frontend in Docker for production/cloud.
+
+FILE: frontend/nginx.conf
+  WHAT IT IS   : Nginx web server configuration for the containerised frontend.
+  KEY RULES    :
+    - Serves all static files from /usr/share/nginx/html
+    - try_files $uri $uri/ /index.html — sends ALL unknown URLs to index.html
+      (critical for SPAs: browser can deep-link to /orders/BW-2025-001 and
+       React Router handles it, not the web server returning a 404)
+    - Proxies /api/ requests to the backend container
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 26: DOCUMENTATION (docs/)
+═══════════════════════════════════════════════════════════════════════════════════
+
+docs/00-wireframe-analysis.md — Analysis of design wireframes and UI decisions.
+docs/01-architecture.md       — System architecture: layers, packages, how components
+                                 connect, sequence diagrams for auth/checkout flows.
+docs/02-data-model.md         — Database table descriptions and relationships.
+docs/03-api-guide.md          — Complete REST API reference: endpoints, request/response
+                                 shapes, HTTP status codes, error formats.
+docs/04-frontend-guide.md     — Frontend architecture, component tree, how pages work.
+docs/05-local-setup.md        — Detailed setup instructions for new developers.
+docs/06-cloud-deployment.md   — How to deploy to AWS/GCP/Azure using Docker Compose.
+docs/07-test-plan.md          — Test strategy: unit, integration, e2e test coverage plan.
+docs/08-demo-script.md        — Step-by-step script for live demos (walk-through of every feature).
+docs/09-design-system.md      — Design tokens, colors, typography, spacing used in the UI.
+docs/data-model.mmd           — Mermaid diagram source for the entity-relationship diagram.
+docs/screenshots/             — UI screenshots for documentation.
+
+api-spec/openapi.yaml
+  WHAT IT IS   : Full OpenAPI 3.0 specification of every API endpoint.
+  WHY CREATED  : Machine-readable API contract. Swagger UI reads this to generate
+                 the interactive API documentation at /swagger-ui.html.
+  IMPORTANCE   : Enables frontend, mobile, and third-party devs to use the API
+                 without reading source code. Also used for API contract testing.
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 27: CI/CD (GitHub Actions)
+═══════════════════════════════════════════════════════════════════════════════════
+
+DIRECTORY: .github/
+  WHAT IT IS   : GitHub configuration folder.
+  workflows/   : GitHub Actions CI pipeline definitions.
+  ci.yml       : On every push/PR:
+                   1. Checkout code
+                   2. Setup Java 17
+                   3. Run backend tests (mvn test) with Testcontainers PostgreSQL
+                   4. Run frontend tests (npm test)
+                   5. Build the entire stack
+                   6. Report coverage
+  IMPORTANCE   : Automates quality gates — broken code cannot be merged.
+
+═══════════════════════════════════════════════════════════════════════════════════
+ SECTION 28: KEY DESIGN DECISIONS SUMMARY
+═══════════════════════════════════════════════════════════════════════════════════
+
+1. JWT STATELESS AUTH
+   Access tokens (15 min) + refresh tokens (7 days, rotated, stored as SHA-256 hashes).
+   No server sessions. Every request is self-contained. Scales horizontally.
+
+2. IDEMPOTENCY KEYS
+   Both order placement and payment initiation require an Idempotency-Key header.
+   If the network drops after the server processes but before the client receives
+   the response, the client can safely retry. The server returns the same result.
+
+3. ADDRESS + TITLE SNAPSHOTS IN ORDERS
+   Shipping address is copied into the order at placement time. If the user later
+   changes their address, their old orders still show the correct delivery address.
+   Same for book title — even if a book is renamed or deleted, order history is preserved.
+
+4. PESSIMISTIC LOCKING FOR STOCK
+   When placing an order, books are locked with PESSIMISTIC_WRITE in sorted ID order.
+   This prevents two users from buying the last copy simultaneously.
+   Sorted order prevents deadlocks in concurrent transactions.
+
+5. DOMAIN PACKAGE STRUCTURE
+   Each domain (cart, order, catalog, etc.) is a self-contained vertical slice.
+   Makes it easy to extract a domain into a microservice later if needed.
+
+6. H2 FALLBACK
+   The app runs on H2 in-memory database without any external dependencies.
+   Critical for onboarding — a new developer can run the app with ZERO setup.
+
+7. GUEST CART
+   Cart works without login. Session key in localStorage = lightweight session.
+   On login, guest cart merges into user cart. No items lost during login flow.
+
+8. RECOMMENDATION SCORING
+   Personalised recommendations use a weighted formula:
+   category overlap (×40) + author match (×30) + rating (×10) + popularity log (×5).
+   Falls back to top-rated books for new users with no order history.
+
+9. TOKEN REFRESH IN AXIOS INTERCEPTOR
+   Access tokens expire every 15 minutes. The Axios interceptor transparently
+   refreshes them. Users never see "session expired" — it just works.
+   Request queue prevents multiple simultaneous refresh calls.
+
+10. SIMULATED PAYMENT GATEWAY
+    Card ending in 0002 always declines. All other cards succeed.
+    Makes it easy to demo both success and failure without real money.
+
+═══════════════════════════════════════════════════════════════════════════════════
+ QUICK FILE INDEX (Alphabetical by Domain)
+═══════════════════════════════════════════════════════════════════════════════════
+
+BACKEND:
+  BookwormApplication.java          — Spring Boot entry point
+  config/H2DataSeeder.java          — Seed data for H2 local mode
+  config/SecurityConfig.java        — All security rules and CORS
+  common/AuditableEntity.java       — Base class with timestamps
+  common/GlobalExceptionHandler.java — Converts exceptions to HTTP responses
+  common/BusinessRuleException.java  — 422 errors
+  common/ConflictException.java      — 409 errors
+  common/ResourceNotFoundException.java — 404 errors
+  common/IdempotentReplayException.java — Idempotency replay
+  security/JwtTokenProvider.java    — Create and validate JWTs
+  security/JwtAuthenticationFilter.java — Extract JWT from requests
+  security/BookwormUserDetailsService.java — Load user for Spring Security
+  catalog/*                         — Book catalog CRUD
+  member/*                          — Users, auth, addresses
+  cart/*                            — Shopping cart
+  order/*                           — Order placement and management
+  payment/*                         — Payment processing
+  shipping/*                        — Delivery tracking and estimates
+  recommendation/*                  — Personalised book recommendations
+  review/*                          — Book reviews
+  wishlist/*                        — User wishlists
+  resources/application.yml         — Main config (PostgreSQL)
+  resources/application-h2.yml      — H2 local dev config
+  resources/db/migration/V1__schema.sql  — ALL database tables
+  resources/db/migration/V2__reference_data.sql — Categories, coupons, rates
+  resources/db/migration/V3__seed_data.sql — Demo authors, books, users
+  resources/data/seed/authors.json  — Author seed data for H2
+  resources/data/seed/books.json    — Book seed data for H2
+  resources/data/seed/users.json    — User seed data for H2
+  pom.xml                           — Maven dependencies and build config
+  mvnw.cmd                          — Maven wrapper (no Maven install needed)
+
+FRONTEND:
+  index.html                        — SPA shell HTML
+  src/main.tsx                      — React entry point
+  src/App.tsx                       — Root component, providers, routing
+  src/types/index.ts                — All TypeScript interfaces
+  src/api/client.ts                 — Axios instance with token refresh
+  src/api/endpoints.ts              — All API call functions
+  src/api/catalog.ts                — Catalog-specific API calls
+  src/api/index.ts                  — Re-export barrel
+  src/context/AuthContext.tsx       — Global auth state
+  src/context/CartContext.tsx       — Global cart state
+  src/context/ThemeContext.tsx      — Dark/light mode state
+  src/layouts/MainLayout.tsx        — Header + content + Footer wrapper
+  src/components/Header.tsx         — Top navigation bar
+  src/components/Footer.tsx         — Bottom footer
+  src/components/ProtectedRoute.tsx — Route guard for auth-only pages
+  src/components/BookCard.tsx       — Book grid card
+  src/components/FilterRow.tsx      — Catalogue filter bar
+  src/components/Sidebar.tsx        — Category sidebar
+  src/components/StarRating.tsx     — Star rating display
+  src/components/QuantityStepper.tsx — +/- quantity control
+  src/components/Modal.tsx          — Overlay modal dialog
+  src/features/home/HomePage.tsx          — Landing page
+  src/features/catalogue/CataloguePage.tsx — Book listing with filters
+  src/features/product/ProductDetailPage.tsx — Single book detail
+  src/features/cart/CartPage.tsx          — Shopping cart
+  src/features/auth/LoginPage.tsx         — Login and register forms
+  src/features/payment/PaymentPage.tsx    — Payment form
+  src/features/order/MyOrdersPage.tsx     — Order history
+  src/features/order/OrderSuccessPage.tsx — Post-payment confirmation
+  src/features/wishlist/WishlistPage.tsx  — Saved books
+  src/features/writers/MyWritersPage.tsx  — Followed authors
+  src/features/common/NotFoundPage.tsx    — 404 page
+  src/styles/globals.css            — TailwindCSS + CSS design tokens
+  vite.config.ts                    — Vite build config + API proxy
+  tailwind.config.js                — TailwindCSS theme customisation
+  tsconfig.json                     — TypeScript compiler config
+  package.json                      — npm dependencies and scripts
+  Dockerfile                        — Multi-stage Docker build
+  nginx.conf                        — Nginx SPA routing config
+
+ROOT:
+  README.md                         — Project overview
+  run.bat                           — Windows one-command startup
+  run.sh                            — Linux/Mac one-command startup
+  docker-compose.yml                — Docker multi-service definition
+  .env.example                      — Environment variable template
+  .gitignore                        — Git ignore rules
+  api-spec/openapi.yaml             — OpenAPI 3.0 spec (Swagger)
+  docs/*.md                         — Project documentation
+
+═══════════════════════════════════════════════════════════════════════════════════
+ END OF MASTER REFERENCE FILE
+═══════════════════════════════════════════════════════════════════════════════════

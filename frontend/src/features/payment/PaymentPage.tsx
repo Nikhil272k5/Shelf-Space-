@@ -79,12 +79,7 @@ export default function PaymentPage() {
 
     try {
       const cleanNum = cardNumber.replace(/\s/g, '')
-      const methodEnum =
-        activeTab === 'CARD'
-          ? 'CREDIT_CARD'
-          : activeTab === 'UPI'
-          ? 'UPI'
-          : 'WALLET'
+      const methodEnum: PaymentMethod = activeTab
 
       const res = await paymentApi.initiatePayment({
         orderNumber: order.orderNumber,

@@ -1,4 +1,4 @@
-# Design System Specification — Book Worm
+# Design System Specification — ShelfSpace
 
 A dark-first, typography-rich design language tailored for modern literary e-commerce.
 

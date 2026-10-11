@@ -1,4 +1,4 @@
-# Wireframe Analysis — Book Worm
+# Wireframe Analysis — ShelfSpace
 
 Source: master prompt Sections 3, 4A, 5, 8. Slides 5-10 are described textually; this document extracts every element, interaction and state from those descriptions and from the design-language mandates.
 
@@ -13,7 +13,7 @@ Source: master prompt Sections 3, 4A, 5, 8. Slides 5-10 are described textually;
 **Regions:**
 | Region | Description |
 |---|---|
-| Top bar | Fixed dark bar ~48 px: Book Worm wordmark, nav links (My Orders, My Wishlist, My Writers), cart icon with badge, account dropdown |
+| Top bar | Fixed dark bar ~48 px: ShelfSpace wordmark, nav links (My Orders, My Wishlist, My Writers), cart icon with badge, account dropdown |
 | Left sidebar | ~180 px fixed vertical category list: All + 19 genre categories |
 | Filter row | One line: search input, Language select, Format select, Price Range select, Sort-by select |
 | Featured hero strip | Full-width ~320 px, featured book with atmospheric backdrop; Up Next card; progress `01 ---- 04`; prev/next arrows |

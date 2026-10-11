@@ -1,6 +1,6 @@
-# Frontend Guide — Book Worm
+# Frontend Guide — ShelfSpace
 
-The Book Worm frontend is built with **React 18**, **TypeScript**, **Vite**, **Tailwind CSS**, and **TanStack React Query**.
+The ShelfSpace frontend is built with **React 18**, **TypeScript**, **Vite**, **Tailwind CSS**, and **TanStack React Query**.
 
 ## Directory Structure
 

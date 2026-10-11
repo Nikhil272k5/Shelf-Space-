@@ -75,10 +75,10 @@ export default function LoginPage() {
           <div>
             <div className="flex items-center space-x-2.5 mb-6">
               <div className="w-8 h-8 rounded bg-accent flex items-center justify-center text-white font-bold font-serif text-base">
-                BW
+                SS
               </div>
               <span className="font-serif font-bold text-xl text-text-primary">
-                Book Worm
+                ShelfSpace
               </span>
             </div>
             <h2 className="font-serif text-2xl font-bold text-text-primary mb-2">
@@ -103,7 +103,7 @@ export default function LoginPage() {
               </button>
               <button
                 type="button"
-                onClick={() => fillDemo('admin@bookworm.in', 'Admin@123')}
+                onClick={() => fillDemo('admin@shelfspace.in', 'Admin@123')}
                 className="w-full text-left p-1.5 rounded bg-surface/60 hover:bg-surface border border-border/40 text-[11px] text-text-muted hover:text-text-primary transition-colors flex justify-between"
               >
                 <span>Admin User</span>

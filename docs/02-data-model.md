@@ -1,4 +1,4 @@
-# Data Model — Book Worm
+# Data Model — ShelfSpace
 
 This document was produced manually before any ORM or migration was written. Flyway SQL is derived from this spec, not the other way around.
 

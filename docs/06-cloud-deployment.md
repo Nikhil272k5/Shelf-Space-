@@ -1,4 +1,4 @@
-# Cloud Deployment Guide — Book Worm
+# Cloud Deployment Guide — ShelfSpace
 
 ## Container Architecture
 
@@ -33,6 +33,6 @@ Services started:
 | Variable | Description | Default |
 |---|---|---|
 | `SPRING_PROFILES_ACTIVE` | Active profile | `local` / `docker` |
-| `SPRING_DATASOURCE_URL` | PostgreSQL JDBC URL | `jdbc:postgresql://postgres:5432/bookworm` |
-| `BOOKWORM_JWT_SECRET` | 256-bit secret key for JWT signing | Set in production |
+| `SPRING_DATASOURCE_URL` | PostgreSQL JDBC URL | `jdbc:postgresql://postgres:5432/shelfspace` |
+| `SHELFSPACE_JWT_SECRET` | 256-bit secret key for JWT signing | Set in production |
 | `VITE_API_BASE_URL` | Frontend API URL | `/api/v1` |

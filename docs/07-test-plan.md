@@ -1,4 +1,4 @@
-# Test Plan & Verification Strategy — Book Worm
+# Test Plan & Verification Strategy — ShelfSpace
 
 ## 1. Testing Pyramid
 

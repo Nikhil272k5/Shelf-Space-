@@ -35,10 +35,10 @@ export const Header: React.FC = () => {
         <div className="flex items-center space-x-6">
           <Link to="/" className="flex items-center space-x-2.5">
             <div className="w-7 h-7 rounded bg-accent flex items-center justify-center text-white font-bold font-serif text-sm">
-              BW
+              SS
             </div>
             <span className="font-serif font-bold text-lg tracking-tight text-text-primary">
-              Book Worm
+              ShelfSpace
             </span>
           </Link>
 

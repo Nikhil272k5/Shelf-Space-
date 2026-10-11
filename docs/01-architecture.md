@@ -1,6 +1,6 @@
-# System Architecture — Book Worm
+# System Architecture — ShelfSpace
 
-A production-shaped fullstack e-commerce architecture for Book Worm.
+A production-shaped fullstack e-commerce architecture for ShelfSpace.
 
 ```mermaid
 graph TD

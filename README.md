@@ -1,8 +1,8 @@
-# Book Worm — E-Bookstore
+# ShelfSpace — E-Bookstore
 
 A production-shaped fullstack e-commerce bookstore. Books, authors, carts, orders, payments, wishlists and personalised recommendations — all in one runnable stack.
 
-[![CI](https://github.com/your-org/bookworm/actions/workflows/ci.yml/badge.svg)](https://github.com/your-org/bookworm/actions/workflows/ci.yml)
+[![CI](https://github.com/your-org/shelfspace/actions/workflows/ci.yml/badge.svg)](https://github.com/your-org/shelfspace/actions/workflows/ci.yml)
 
 ## Stack
 
@@ -37,7 +37,7 @@ Both scripts check for Java 17+, Node 18+, and Docker. If Docker is absent they 
 
 | Email | Password | Role | Notes |
 |---|---|---|---|
-| admin@bookworm.in | Admin@123 | ADMIN | Full admin access |
+| admin@shelfspace.in | Admin@123 | ADMIN | Full admin access |
 | priya@example.com | Priya@123 | CUSTOMER | 6 orders, 340 gift points |
 | arun@example.com | Arun@123 | CUSTOMER | 2 orders |
 | newuser@example.com | NewUser@123 | CUSTOMER | No order history |

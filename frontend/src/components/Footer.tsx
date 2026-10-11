@@ -8,10 +8,10 @@ export const Footer: React.FC = () => {
           <div>
             <div className="flex items-center space-x-2 mb-3">
               <div className="w-6 h-6 rounded bg-accent flex items-center justify-center text-white font-bold font-serif text-xs">
-                BW
+                SS
               </div>
               <span className="font-serif font-bold text-base tracking-tight text-text-primary">
-                Book Worm
+                ShelfSpace
               </span>
             </div>
             <p className="text-text-muted text-[11px] leading-relaxed">
@@ -40,7 +40,7 @@ export const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h4 className="label-field text-text-primary mb-3">About Book Worm</h4>
+            <h4 className="label-field text-text-primary mb-3">About ShelfSpace</h4>
             <p className="text-[11px] leading-relaxed">
               Curated e-commerce bookstore powered by Spring Boot and React. Open-source, fast, and secure.
             </p>
@@ -51,7 +51,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px]">
-          <p>© {new Date().getFullYear()} Book Worm Inc. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} ShelfSpace Inc. All rights reserved.</p>
           <div className="flex space-x-4">
             <span className="text-text-muted">Designed for avid readers</span>
             <span>•</span>

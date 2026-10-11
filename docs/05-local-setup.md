@@ -1,4 +1,4 @@
-# Local Setup Guide — Book Worm
+# Local Setup Guide — ShelfSpace
 
 ## Prerequisites
 

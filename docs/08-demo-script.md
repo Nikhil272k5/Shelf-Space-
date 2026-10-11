@@ -1,4 +1,4 @@
-# Demo Script & User Journeys — Book Worm
+# Demo Script & User Journeys — ShelfSpace
 
 This script provides step-by-step instructions to demonstrate all key features of the application.
 

@@ -1,4 +1,4 @@
-# API Guide — Book Worm
+# API Guide — ShelfSpace
 
 Base URL: `http://localhost:8080/api/v1`  
 OpenAPI / Swagger: `http://localhost:8080/swagger-ui.html`
