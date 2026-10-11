@@ -1,0 +1,35 @@
+# OS artefacts
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+
+# Java / Maven
+backend/target/
+*.class
+*.jar
+
+# Node / npm
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+
+# IDE
+.idea/
+*.iml
+.vscode/settings.json
+
+# Test reports
+backend/target/surefire-reports/
+frontend/test-results/
+frontend/playwright-report/
+
+# Generated assets (reproducible from scripts)
+frontend/public/covers/*.svg
+frontend/public/authors/*.svg
+frontend/public/backdrops/*.svg
+
+# Docker volumes
+postgres-data/

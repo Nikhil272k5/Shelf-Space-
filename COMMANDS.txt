@@ -1,0 +1,171 @@
+===========================================================================
+  BOOKWORM PROJECT — COMPLETE STARTUP COMMANDS (Sequential Order)
+  Run these ONE BY ONE in order. Each step must finish before the next.
+===========================================================================
+
+PROJECT ROOT PATH:
+  C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm
+
+===========================================================================
+STEP 1 — Open PowerShell / Command Prompt
+===========================================================================
+
+  Right-click Start Menu → "Windows PowerShell" or "Command Prompt"
+  Then navigate to the project root:
+
+  COMMAND:
+    cd C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm
+
+===========================================================================
+STEP 2 — Copy environment file (only needed ONCE, first time only)
+===========================================================================
+
+  COMMAND (PowerShell):
+    copy .env.example .env
+
+  NOTE: Skip this step if .env already exists in the bookworm folder.
+
+===========================================================================
+STEP 3 — Install Frontend Dependencies (only needed ONCE or after updates)
+===========================================================================
+
+  PATH:  C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm\frontend
+
+  COMMAND:
+    cd C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm\frontend
+    npm install
+
+  WAIT FOR: "added NNN packages" message → then proceed to Step 4.
+
+===========================================================================
+STEP 4 — Build the Backend (compile Java Spring Boot JAR)
+===========================================================================
+
+  PATH:  C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm\backend
+
+  COMMAND:
+    cd C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm\backend
+    mvnw.cmd clean package -DskipTests
+
+  WAIT FOR: "BUILD SUCCESS" message → then proceed to Step 5.
+  NOTE: First run takes 2–5 minutes (downloads Maven dependencies).
+
+===========================================================================
+STEP 5 — Start the Backend Server (Spring Boot on port 8080)
+===========================================================================
+
+  PATH:  C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm\backend
+
+  COMMAND (open a NEW terminal window and run):
+    cd C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm\backend
+    java -Dspring.profiles.active=h2 -jar target\bookworm-*.jar --server.port=8080
+
+  WAIT FOR: "Started BookwormApplication in X.XXX seconds"
+  KEEP THIS TERMINAL OPEN — closing it stops the backend.
+
+===========================================================================
+STEP 6 — Start the Frontend Dev Server (React/Vite on port 5173)
+===========================================================================
+
+  PATH:  C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm\frontend
+
+  COMMAND (open ANOTHER NEW terminal window and run):
+    cd C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm\frontend
+    npm run dev
+
+  WAIT FOR: "Local:   http://localhost:5173/" message
+  KEEP THIS TERMINAL OPEN — closing it stops the frontend.
+
+===========================================================================
+STEP 7 — Open the Live Website in Browser
+===========================================================================
+
+  Open your browser and go to:
+
+    Frontend App  →  http://localhost:5173
+    Backend API   →  http://localhost:8080
+    Swagger UI    →  http://localhost:8080/swagger-ui.html
+    Health Check  →  http://localhost:8080/actuator/health
+
+===========================================================================
+SHORTCUT — Run Everything with ONE Command (instead of Steps 3–6)
+===========================================================================
+
+  PATH:  C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm
+
+  COMMAND:
+    cd C:\Users\NikhilKaparaju\Desktop\Capstone\bookworm
+    .\run.bat
+
+  This single command automatically:
+    - Checks Java and Node versions
+    - Copies .env if missing
+    - Installs frontend npm packages if missing
+    - Builds the backend JAR
+    - Starts backend on :8080 in background window
+    - Starts frontend on :5173 in background window
+
+  WAIT ~15–30 seconds after running, then open http://localhost:5173
+
+===========================================================================
+STEP 8 — Verify Both Services Are Running (optional health check)
+===========================================================================
+
+  COMMAND (PowerShell):
+    netstat -ano | findstr ":8080 :5173"
+
+  Expected output should show LISTENING on both ports 8080 and 5173.
+
+  COMMAND (check backend health):
+    Invoke-WebRequest -Uri "http://localhost:8080/actuator/health" -UseBasicParsing | Select-Object -ExpandProperty Content
+
+  Expected: {"status":"UP"}
+
+===========================================================================
+DEMO LOGIN CREDENTIALS
+===========================================================================
+
+  Email                   Password       Role
+  ----------------------  -------------  --------
+  admin@bookworm.in       Admin@123      ADMIN
+  priya@example.com       Priya@123      CUSTOMER
+  arun@example.com        Arun@123       CUSTOMER
+  newuser@example.com     NewUser@123    CUSTOMER
+
+  Test card (decline):  4000 0000 0000 0002
+
+===========================================================================
+STOP ALL SERVICES
+===========================================================================
+
+  To stop backend:   Close the "bookworm-backend" terminal window
+  To stop frontend:  Close the "bookworm-frontend" terminal window
+
+  OR kill by port (PowerShell):
+    Stop-Process -Id (Get-NetTCPConnection -LocalPort 8080).OwningProcess -Force
+    Stop-Process -Id (Get-NetTCPConnection -LocalPort 5173).OwningProcess -Force
+
+===========================================================================
+TROUBLESHOOTING
+===========================================================================
+
+  Problem: Backend fails to start
+  Fix:     Make sure Java 17+ is installed
+           Run:  java -version
+
+  Problem: Frontend fails to start
+  Fix:     Make sure Node 18+ is installed
+           Run:  node -v
+           Then: cd frontend && npm install
+
+  Problem: Port already in use
+  Fix:     Kill existing process:
+           Stop-Process -Id (Get-NetTCPConnection -LocalPort 8080).OwningProcess -Force
+
+  Problem: Maven build fails
+  Fix:     Delete and retry:
+           cd backend
+           rmdir /s /q target
+           mvnw.cmd clean package -DskipTests
+
+===========================================================================

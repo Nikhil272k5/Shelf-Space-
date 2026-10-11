@@ -66,7 +66,11 @@ if "!BACKEND_JAR!"=="" (
     exit /b 1
 )
 echo [bookworm] Starting backend on :8080
-start "bookworm-backend" java -jar "!BACKEND_JAR!" --server.port=8080
+if !USE_DOCKER! equ 0 (
+    start "bookworm-backend" java -Dspring.profiles.active=h2 -jar "!BACKEND_JAR!" --server.port=8080
+) else (
+    start "bookworm-backend" java -jar "!BACKEND_JAR!" --server.port=8080
+)
 cd ..
 
 echo [bookworm] Starting frontend on :5173

@@ -181,17 +181,20 @@ public class OrderService {
         return toResponse(order);
     }
 
+    @Transactional(readOnly = true)
     public Page<OrderResponse> listOrders(String email, int page, int size) {
         User user = requireUser(email);
         return orderRepository.findByUserOrderByPlacedAtDesc(user, PageRequest.of(page, size))
             .map(this::toResponse);
     }
 
+    @Transactional(readOnly = true)
     public Page<OrderResponse> listAllOrders(int page, int size) {
         return orderRepository.findAllByOrderByPlacedAtDesc(PageRequest.of(page, size))
             .map(this::toResponse);
     }
 
+    @Transactional(readOnly = true)
     public OrderResponse getOrder(String email, String orderNumber) {
         Order order = orderRepository.findByOrderNumber(orderNumber)
             .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + orderNumber));

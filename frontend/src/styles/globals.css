@@ -1,5 +1,5 @@
-@import '@fontsource/fraunces/variable.css';
-@import '@fontsource/inter/variable.css';
+@import '@fontsource/fraunces/index.css';
+@import '@fontsource/inter/index.css';
 
 @tailwind base;
 @tailwind components;

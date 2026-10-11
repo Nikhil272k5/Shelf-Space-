@@ -66,6 +66,14 @@ export default function App() {
                     }
                   />
                   <Route
+                    path="my-orders"
+                    element={
+                      <ProtectedRoute>
+                        <MyOrdersPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
                     path="wishlist"
                     element={
                       <ProtectedRoute>
