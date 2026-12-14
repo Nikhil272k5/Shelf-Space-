@@ -1,23 +1,8 @@
 <div align="center">
 
-```
-  ____  _          _  __  ____                      
- / ___|| |__   ___| |/ _|/ ___| _ __   __ _  ___ ___ 
- \___ \| '_ \ / _ \ | |_ \___ \| '_ \ / _` |/ __/ _ \
-  ___) | | | |  __/ |  _| ___) | |_) | (_| | (_|  __/
- |____/|_| |_|\___|_|_|  |____/| .__/ \__,_|\___\___|
-                                |_|                    
-```
+# 📚 ShelfSpace
 
-<!-- Book open/close animation -->
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=22&duration=3000&pause=1000&color=F5A623&center=true&vCenter=true&multiline=false&width=600&lines=📚+Welcome+to+ShelfSpace;🛒+Your+Online+Bookstore;✨+Discover+·+Buy+·+Read;🔖+Browse+10%2C000%2B+Titles" alt="Typing SVG" />
-
-<br/>
-
-<!-- Animated book illustration -->
-<img src="./assets/book.svg" width="220" alt="Animated ShelfSpace book" />
-
-<br/><br/>
+### A production-grade full-stack e-commerce bookstore
 
 [![Java](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/17/)
 [![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.3.x-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)](https://spring.io/projects/spring-boot)
@@ -30,7 +15,15 @@
 
 <br/>
 
-> **A production-shaped full-stack e-commerce bookstore** — Browse, discover, buy, and track books all from one beautifully crafted platform.
+**ShelfSpace** is a capstone full-stack application simulating a real-world online bookstore.
+It covers the complete e-commerce lifecycle — from browsing and wishlisting to checkout, payment, and order tracking —
+built with a production-shaped Java/Spring Boot backend, a React + TypeScript frontend, and PostgreSQL.
+
+<br/>
+
+| 🛒 10+ Domain Features | 🔐 JWT Auth | 🐳 Docker Ready | 📄 OpenAPI Docs |
+|:----------------------:|:-----------:|:---------------:|:---------------:|
+| Cart · Orders · Payments · Wishlist · Reviews · Recommendations · Coupons · Gift Points · Author Follow · Admin Panel | Stateless JWT + refresh token rotation | One-command `docker compose up` | Swagger UI at `/swagger-ui.html` |
 
 </div>
 
