@@ -14,42 +14,8 @@
 
 <br/>
 
-<!-- Animated book SVG -->
-<svg width="200" height="160" viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
-  <style>
-    .cover { animation: flip 3s ease-in-out infinite alternate; transform-origin: 10px 80px; }
-    .page1 { animation: flip 3s ease-in-out 0.3s infinite alternate; transform-origin: 10px 80px; }
-    .page2 { animation: flip 3s ease-in-out 0.6s infinite alternate; transform-origin: 10px 80px; }
-    @keyframes flip {
-      0%   { transform: rotateY(0deg); }
-      50%  { transform: rotateY(-30deg); }
-      100% { transform: rotateY(0deg); }
-    }
-    .glow { animation: glow 2s ease-in-out infinite alternate; }
-    @keyframes glow {
-      from { filter: drop-shadow(0 0 4px #F5A623); }
-      to   { filter: drop-shadow(0 0 12px #F5A623); }
-    }
-  </style>
-  <!-- Book spine -->
-  <rect x="5" y="20" width="18" height="120" rx="3" fill="#8B4513" class="glow"/>
-  <!-- Book cover back -->
-  <rect x="10" y="22" width="130" height="116" rx="4" fill="#6B2D00"/>
-  <!-- Page 2 -->
-  <rect x="12" y="24" width="126" height="112" rx="3" fill="#F5F0E8" class="page2"/>
-  <!-- Page 1 -->
-  <rect x="12" y="24" width="126" height="112" rx="3" fill="#FAF7F0" class="page1"/>
-  <!-- Book cover front -->
-  <rect x="12" y="24" width="126" height="112" rx="3" fill="#C0392B" class="cover"/>
-  <!-- Title text on cover -->
-  <text x="75" y="68" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#FFD700" text-anchor="middle">ShelfSpace</text>
-  <text x="75" y="85" font-family="Georgia,serif" font-size="9" fill="#FFE4B5" text-anchor="middle">E-Bookstore</text>
-  <!-- Decorative lines on cover -->
-  <line x1="25" y1="98" x2="125" y2="98" stroke="#FFD700" stroke-width="1" opacity="0.6"/>
-  <line x1="25" y1="104" x2="125" y2="104" stroke="#FFD700" stroke-width="0.5" opacity="0.4"/>
-  <!-- Bookmark ribbon -->
-  <polygon points="155,20 165,20 165,70 160,65 155,70" fill="#E74C3C"/>
-</svg>
+<!-- Animated book illustration -->
+<img src="./assets/book.svg" width="220" alt="Animated ShelfSpace book" />
 
 <br/><br/>
 
