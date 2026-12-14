@@ -57,10 +57,18 @@ if not exist public\covers\the-art-of-focus.svg (
 )
 cd ..
 
+echo [shelfspace] Stopping any previous backend/frontend still running...
+for %%p in (8080 5173 5174 5175) do (
+    for /f "tokens=5" %%a in ('netstat -ano ^| findstr /R /C:":%%p .*LISTENING"') do (
+        taskkill /F /T /PID %%a >nul 2>&1
+    )
+)
+timeout /t 2 /nobreak >nul
+
 echo [shelfspace] Building backend...
 cd backend
 call mvnw.cmd -q clean package -DskipTests
-for %%f in (target\shelfspace-*.jar) do set BACKEND_JAR=%%f
+for %%f in (target\shelfspace-*.jar target\bookworm-*.jar) do set BACKEND_JAR=%%f
 if "!BACKEND_JAR!"=="" (
     echo [shelfspace] ERROR: Backend JAR not found
     exit /b 1
@@ -85,7 +93,7 @@ echo   App     -^>  http://localhost:5173
 echo   API     -^>  http://localhost:8080
 echo   Swagger -^>  http://localhost:8080/swagger-ui.html
 echo.
-echo   admin@shelfspace.in / Admin@123
+echo   admin@bookworm.in   / Admin@123
 echo   priya@example.com   / Priya@123
 echo   arun@example.com    / Arun@123
 echo   newuser@example.com / NewUser@123

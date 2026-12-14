@@ -1,0 +1,49 @@
+# ShelfSpace — Cursor Rules
+
+## AI Behaviour in This Repository
+
+You are working on ShelfSpace, a fullstack e-bookstore. Follow the project
+constitution at `.specify/CONSTITUTION.md` at all times.
+
+### Non-Negotiable Rules
+
+- Do NOT modify existing source files unless the current task explicitly requires
+  it.
+- Do NOT hardcode secrets, passwords, or API keys.
+- Do NOT break backward compatibility on REST endpoints or database columns.
+- Do NOT introduce new Maven or npm dependencies without explicit instruction.
+- Do NOT run destructive commands (no DROP TABLE, no git reset --hard).
+- Do NOT expose stack traces in API responses.
+- Do NOT bind services to 0.0.0.0 — use 127.0.0.1.
+
+### Technology
+
+- Backend: Java 17, Spring Boot 3.3.5, PostgreSQL 16, Flyway, Maven
+- Frontend: React 18, TypeScript, Vite, Tailwind CSS, TanStack Query
+- Tests: JUnit 5, Testcontainers, Vitest, Playwright
+
+### Before Writing Code
+
+1. Read `.specify/CONSTITUTION.md` for the full governing rules.
+2. Read `.sdd/DEVELOPMENT_GUIDELINES.md` for conventions.
+3. Find the relevant spec in `.sdd/` for the domain you are modifying.
+4. Confirm the acceptance criteria before touching any code.
+
+### Specification Conventions
+
+- Spec IDs: `SPEC-<DOMAIN>-<NNN>` in `.sdd/specs/` or domain `.sdd/` folders.
+- Task IDs: `TASK-<DOMAIN>-<NNN>`.
+- Templates: `.specify/templates/`.
+- After implementing, update `.sdd/traceability/` matrices.
+
+### Error Handling
+
+Throw `ResourceNotFoundException` (404), `ConflictException` (409), or
+`BusinessRuleException` (422). `GlobalExceptionHandler` converts to RFC 7807.
+
+### Testing Requirements
+
+- Backend: JUnit 5 unit tests + Testcontainers integration tests.
+- JaCoCo gate: ≥ 80% instruction coverage.
+- Frontend: Vitest unit tests in `frontend/tests/`.
+- All existing tests must remain passing.

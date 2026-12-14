@@ -58,7 +58,7 @@ STEP 5 — Start the Backend Server (Spring Boot on port 8080)
 
   COMMAND (open a NEW terminal window and run):
     cd C:\Users\NikhilKaparaju\Desktop\Capstone\shelfspace\backend
-    java -Dspring.profiles.active=h2 -jar target\shelfspace-*.jar --server.port=8080
+    java -Dspring.profiles.active=h2 -jar target\bookworm-*.jar --server.port=8080
 
   WAIT FOR: "Started ShelfSpaceApplication in X.XXX seconds"
   KEEP THIS TERMINAL OPEN — closing it stops the backend.

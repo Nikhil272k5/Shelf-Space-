@@ -1,0 +1,43 @@
+# GitHub Spec Kit — Project Configuration
+# https://github.com/github/spec-kit
+
+project:
+  name: ShelfSpace
+  description: >
+    A production-shaped fullstack e-bookstore (code name: bookworm).
+    Books, authors, carts, orders, payments, wishlists and personalised
+    recommendations served by a Spring Boot 3 REST API backed by PostgreSQL 16
+    and consumed by a React 18 / TypeScript / Vite SPA.
+  repository: shelfspace
+
+stack:
+  backend:
+    language: Java 17
+    framework: Spring Boot 3.3.5
+    database: PostgreSQL 16
+    migrations: Flyway
+    package_root: com.bookworm
+    build_tool: Maven (./mvnw)
+  frontend:
+    language: TypeScript
+    framework: React 18
+    bundler: Vite
+    styling: Tailwind CSS
+    state: TanStack Query
+    routing: React Router v6
+    build_tool: npm
+  testing:
+    backend: JUnit 5, Testcontainers
+    frontend: Vitest, Playwright
+  infrastructure:
+    containers: Docker Compose
+    ci: GitHub Actions (.github/workflows/ci.yml)
+
+spec_directory: .sdd
+spec_id_prefix: SPEC
+task_id_prefix: TASK
+constitution: .specify/CONSTITUTION.md
+templates:
+  specification: .specify/templates/SPECIFICATION.md
+  plan: .specify/templates/PLAN.md
+  task: .specify/templates/TASK.md

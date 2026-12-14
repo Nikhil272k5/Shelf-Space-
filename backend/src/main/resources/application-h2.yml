@@ -21,4 +21,4 @@ bookworm:
   jwt:
     secret: h2_demo_secret_at_least_32_bytes_long_abc123
   cors:
-    allowed-origins: http://localhost:5173
+    allowed-origins: http://localhost:5173,http://127.0.0.1:5173

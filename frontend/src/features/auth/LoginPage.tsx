@@ -103,7 +103,7 @@ export default function LoginPage() {
               </button>
               <button
                 type="button"
-                onClick={() => fillDemo('admin@shelfspace.in', 'Admin@123')}
+                onClick={() => fillDemo('admin@bookworm.in', 'Admin@123')}
                 className="w-full text-left p-1.5 rounded bg-surface/60 hover:bg-surface border border-border/40 text-[11px] text-text-muted hover:text-text-primary transition-colors flex justify-between"
               >
                 <span>Admin User</span>

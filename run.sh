@@ -66,7 +66,7 @@ cd ..
 info "Building backend…"
 cd backend
 ./mvnw -q clean package -DskipTests
-BACKEND_JAR=$(ls target/shelfspace-*.jar 2>/dev/null | head -1)
+BACKEND_JAR=$(ls target/shelfspace-*.jar target/bookworm-*.jar 2>/dev/null | head -1)
 [[ -n "$BACKEND_JAR" ]] || die "Backend JAR not found after build"
 info "Starting backend on :8080 (profile: ${SPRING_PROFILES_ACTIVE:-docker})"
 java -jar "$BACKEND_JAR" \
